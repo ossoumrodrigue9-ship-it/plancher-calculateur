@@ -9,7 +9,7 @@
 header{background:var(--navy);color:#fff;padding:18px 28px;border-bottom:4px solid var(--red)}
 header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85;font-size:14px}
 main{display:grid;grid-template-columns:300px 1fr;gap:22px;max-width:1280px;margin:0 auto;padding:20px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+#tg{display:none}main>aside,main>section{min-width:0}@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#tg{display:block;width:100%;margin-bottom:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);padding:9px;border-radius:8px;font:600 14px system-ui}aside.closed #cards{display:none}}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 h2{font-size:16px;color:var(--navy);margin:0 0 10px;border-bottom:2px solid var(--red);padding-bottom:4px}
 h3{font-size:14px;color:var(--navy);margin:12px 0 4px}
@@ -31,12 +31,17 @@ nav button.on{background:var(--navy);color:#fff;border-bottom:3px solid var(--re
 button.act{border:0;background:var(--red);color:#fff;padding:8px 16px;border-radius:8px;font:600 13.5px system-ui;cursor:pointer}
 button.act2{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:7px 12px;border-radius:8px;font:600 13px system-ui;cursor:pointer}.ctl3{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0}.ctl3 label{display:flex;align-items:center;gap:6px;margin:0}.ctl3 .grow{flex:1;min-width:220px}.ctl3 input[type=range]{flex:1}
 pre{background:#fff;border:1px solid var(--line);padding:10px;white-space:pre-wrap;font-size:12px;max-height:340px;overflow:auto}
+header{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end;justify-content:space-between}header .tt{flex:1;min-width:260px}
+#lg{display:flex;flex-wrap:wrap;gap:6px}#lg button{border:1px solid #fff;background:transparent;color:#fff;padding:5px 11px;border-radius:7px;font:600 13px system-ui;cursor:pointer}#lg button.on{background:#fff;color:var(--navy)}#lg button#pr{border-color:#f3c3c5;background:var(--red);border-color:var(--red)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:900px){main{padding:12px;gap:10px}header{padding:14px 16px}header h1{font-size:18px}nav{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:6px 2px}nav button{white-space:nowrap;padding:8px 12px}input[type=number],select{font-size:16px}input[type=number]{width:96px}label{font-size:14px}.card{padding:12px}table{font-size:12px}th,td{padding:4px 5px}}
+@media print{aside.closed #cards{display:block!important}#tg{display:none!important}@page{size:A4;margin:12mm}header #lg,nav,.ctl3,#rd3,#cv3,#cp,#cpm,pre,button,.pane#p_3d{display:none!important}main{display:block!important;max-width:none;padding:0}aside{margin-bottom:6px}.pane{display:block!important}.card{break-inside:avoid-page;background:#fff;margin-bottom:8px}header{padding:8px 12px}footer{padding:0}table,figure{break-inside:avoid}aside .card{display:inline-block;width:32%;vertical-align:top;margin-right:.5%}}
 footer{max-width:1280px;margin:0 auto;padding:0 24px 28px;font-size:12.5px;color:#4b5b70}
 </style></head><body>
-<header><h1>Plancher nervuré à une direction : calculateur complet</h1>
-<p>Dalle, poutre secondaire et poutre principale · GB 50010-2010 · mêmes conventions et arrondis que la note de calcul (devoir 1.3) · 单向板肋梁楼盖</p></header>
+<header><div class="tt"><h1>Plancher nervuré à une direction : calculateur complet</h1>
+<p>Dalle, poutre secondaire et poutre principale · GB 50010-2010 · mêmes conventions et arrondis que la note de calcul (devoir 1.3) · 单向板肋梁楼盖</p></div><div id="lg"><button data-l="fr">Français</button><button data-l="en">English</button><button data-l="zh">中文</button><button id="pr" type="button">Imprimer / PDF</button></div></header>
 <main>
-<aside>
+<aside><button id="tg" type="button">Afficher / masquer les données</button><div id="cards">
 <div class="card"><h2>Trame et poteaux (mm)</h2>
 <label>Entraxe des axes 1–6 (Ls)<input id="Ls" type="number" value="7500"></label>
 <label>Entraxe des axes A–D (portée KL-1)<input id="lm" type="number" value="8100"></label>
@@ -64,14 +69,184 @@ footer{max-width:1280px;margin:0 auto;padding:0 24px 28px;font-size:12.5px;color
 <label>fy (HRB400)<input id="fy" type="number" value="360"></label>
 <label>fyv (étriers)<input id="fyv" type="number" value="270"></label>
 <label><span>Réduction 20 % (bande centrale de dalle)</span><input id="reduce" type="checkbox" checked></label></div>
-</aside>
+<div class="card"><h2>Paramètres des vérifications</h2>
+<label>ftk (béton C40)<input id="ftk" type="number" step="0.01" value="2.39"></label>
+<label>ψq (valeur quasi permanente)<input id="psiq" type="number" step="0.05" value="0.5"></label>
+<label>Ouverture de fissure limite (mm)<input id="wlim" type="number" step="0.05" value="0.3"></label>
+<label>Enrobage cs des armatures (mm)<input id="cs" type="number" value="25"></label></div>
+</div></aside>
 <section>
 <nav id="nav"></nav>
 <div id="out"></div>
 </section>
 </main>
-<footer>Outil pédagogique : ne remplace pas la vérification par un ingénieur. Hauteurs utiles : dalle h − 20 mm, poutre secondaire h − 40 mm, poutre principale h − 40 mm en travée et h − 90 mm en appui B. Les armatures proposées reprennent celles du devoir tant qu'elles suffisent ; sinon le logiciel en propose d'autres, et la liste déroulante permet de choisir. Non traités : tableau 8 (arrêts de barres), plan de ferraillage détaillé et matériau (图 10, 11).</footer>
+<footer>Outil pédagogique : ne remplace pas la vérification par un ingénieur. Hauteurs utiles : dalle h − 20 mm, poutre secondaire h − 40 mm, poutre principale h − 40 mm en travée et h − 90 mm en appui B. Les armatures proposées reprennent celles du devoir tant qu'elles suffisent ; sinon le logiciel en propose d'autres, et la liste déroulante permet de choisir. Non traités : plan de ferraillage détaillé. Les vérifications de flèche et de fissuration sont simplifiées (indicatives).</footer>
 <script>
+// ================= i18n : FR (source) -> EN / ZH, applied to generated text =================
+let LANG='fr';
+(function(){try{const q=new URLSearchParams(location.search).get('lang');const s=(()=>{try{return localStorage.getItem('lang')}catch(e){return null}})();
+  const nav=(navigator.language||'fr').toLowerCase();LANG=['fr','en','zh'].includes(q)?q:(['fr','en','zh'].includes(s)?s:(nav.startsWith('zh')?'zh':nav.startsWith('fr')?'fr':'en'));}catch(e){}})();
+const D=[
+// ---- header / inputs
+['Calculateur de plancher nervuré (GB 50010)','Ribbed floor calculator (GB 50010)','肋梁楼盖计算器 (GB 50010)'],
+['Plancher nervuré à une direction : calculateur complet','One-way ribbed floor: complete calculator','单向板肋梁楼盖：完整计算器'],
+['Dalle, poutre secondaire et poutre principale · GB 50010-2010 · mêmes conventions et arrondis que la note de calcul (devoir 1.3) · 单向板肋梁楼盖','Slab, secondary beam and main beam · GB 50010-2010 · same conventions and roundings as the calculation sheet (assignment 1.3)','板、次梁和主梁 · GB 50010-2010 · 约定与修约与计算书（作业 1.3）一致'],
+['Trame et poteaux (mm)','Grid and columns (mm)','柱网与柱 (mm)'],
+['Entraxe des axes 1–6 (Ls)','Spacing of axes 1–6 (Ls)','轴线 1–6 间距 (Ls)'],
+['Entraxe des axes A–D (portée KL-1)','Spacing of axes A–D (KL-1 span)','轴线 A–D 间距（KL-1 跨度）'],
+['Poteaux (côté)','Columns (side)','柱（边长）'],
+['Dalle et poutre secondaire (mm)','Slab and secondary beam (mm)','板和次梁 (mm)'],
+['Entraxe des poutres secondaires','Spacing of secondary beams','次梁间距'],
+['Épaisseur de la dalle h','Slab thickness h','板厚 h'],
+['Poutre secondaire : largeur b','Secondary beam: width b','次梁：宽度 b'],
+['Poutre secondaire : hauteur h','Secondary beam: height h','次梁：高度 h'],
+['Portée de calcul l0 = ln','Design span l0 = ln','计算跨度 l0 = ln'],
+['Poutre principale (mm)','Main beam (mm)','主梁 (mm)'],
+['Largeur b','Width b','宽度 b'],['Hauteur h','Height h','高度 h'],
+['Enrobage→h0 en travée (h − …)','Cover→h0 in span (h − …)','跨中保护层→h0 (h − …)'],
+['Enrobage→h0 en appui B, 2 lits (h − …)','Cover→h0 at support B, 2 layers (h − …)','B 支座保护层→h0，两排 (h − …)'],
+['Charges (kN/m²)','Loads (kN/m²)','荷载 (kN/m²)'],
+['Revêtement (terrazzo)','Floor finish (terrazzo)','面层（水磨石）'],
+['Enduit sous dalle (17×0,015)','Plaster under slab (17×0.015)','板底抹灰 (17×0.015)'],
+["Charge d'exploitation qk",'Live load qk','活荷载 qk'],
+['Matériaux (N/mm²)','Materials (N/mm²)','材料 (N/mm²)'],
+['fc (béton C40)','fc (C40 concrete)','fc（C40 混凝土）'],['ft (béton C40)','ft (C40 concrete)','ft（C40 混凝土）'],['fyv (étriers)','fyv (stirrups)','fyv（箍筋）'],
+['Réduction 20 % (bande centrale de dalle)','20 % reduction (central slab band)','20% 折减（板中间区格）'],
+['Paramètres des vérifications','Parameters of the additional checks','附加验算参数'],
+['ftk (béton C40)','ftk (C40 concrete)','ftk（C40 混凝土）'],
+['ψq (valeur quasi permanente)','ψq (quasi-permanent value)','ψq（准永久值系数）'],
+['Ouverture de fissure limite (mm)','Crack-width limit (mm)','裂缝宽度限值 (mm)'],
+['Enrobage cs des armatures (mm)','Bar cover cs (mm)','钢筋保护层 cs (mm)'],
+['Afficher / masquer les données','Show / hide the data','显示 / 隐藏数据'],
+['Imprimer / PDF','Print / PDF','打印 / PDF'],
+// ---- footer
+['Outil pédagogique : ne remplace pas la vérification par un ingénieur.','Educational tool: it does not replace checking by an engineer.','教学工具：不能代替工程师的校核。'],
+[' Hauteurs utiles : dalle h − 20 mm, poutre secondaire h − 40 mm, poutre principale h − 40 mm en travée et h − 90 mm en appui B.',' Effective depths: slab h − 20 mm, secondary beam h − 40 mm, main beam h − 40 mm in span and h − 90 mm at support B.',' 有效高度：板 h − 20 mm，次梁 h − 40 mm，主梁跨中 h − 40 mm、B 支座 h − 90 mm。'],
+[" Les armatures proposées reprennent celles du devoir tant qu'elles suffisent ; sinon le logiciel en propose d'autres, et la liste déroulante permet de choisir."," The proposed bars are those of the assignment as long as they are sufficient; otherwise the software proposes others and the drop-down list lets you choose."," 只要作业中的配筋足够，就采用作业配筋；否则软件另行推荐，也可从下拉列表中选择。"],
+[" Non traités : plan de ferraillage détaillé. Les vérifications de flèche et de fissuration sont simplifiées (indicatives)."," Not covered: detailed reinforcement drawing. The deflection and crack checks are simplified (indicative)."," 未包含：详细配筋图。挠度和裂缝验算为简化方法（仅供参考）。"],
+// ---- tabs
+['Plan et données','Plan and data','平面与数据'],['1 · Dalle','1 · Slab','1 · 板'],['2 · Poutre secondaire','2 · Secondary beam','2 · 次梁'],['3 · Poutre principale','3 · Main beam','3 · 主梁'],
+['3D · Charge croissante','3D · Increasing load','3D · 荷载递增'],['Arrêts de barres','Bar curtailment','钢筋截断'],['Vérifications','Checks','附加验算'],['Synthèse et copie','Summary and copy','汇总与复制'],
+// ---- plan
+['Plan de structure et données','Structural plan and data','结构平面与数据'],
+['Principe : la dalle (épaisseur ','Principle: the slab (thickness ','原理：板（厚度 '],
+[' mm) porte sur les poutres secondaires L-1 (entraxe ',' mm) spans onto the secondary beams L-1 (spacing ',' mm）支承在次梁 L-1 上（间距 '],
+[' mm), qui reposent sur les poutres principales KL-1 ; celles-ci reposent sur les poteaux.',' mm), which rest on the main beams KL-1; these rest on the columns.',' mm），次梁支承在主梁 KL-1 上，主梁支承在柱上。'],
+['Plan de structure : poutres principales KL-1 (bleu), poutres secondaires L-1 (rouge), poteaux ','Structural plan: main beams KL-1 (blue), secondary beams L-1 (red), columns ','结构布置：主梁 KL-1（蓝），次梁 L-1（红），柱 '],
+[' (noir), dalle h = ',' (black), slab h = ',' （黑），板厚 h = '],
+['. 图 1 结构布置图',' (Figure 1)',' （图 1 结构布置图）'],
+// ---- slab
+['1. Dalle (bande de 1 m)','1. Slab (1 m strip)','1. 板（1 m 板带）'],
+['Dalle (bande de 1 m)','Slab (1 m strip)','板（1 m 板带）'],
+['Tableau 1 · 表 1 Armatures de la dalle','Table 1 · Slab reinforcement','表 1 板的配筋'],
+['<th>Section</th>','<th>Section</th>','<th>截面</th>'],['<th>Choix</th>','<th>Choice</th>','<th>选用</th>'],['<th>As choisie</th>','<th>As provided</th>','<th>实配 As</th>'],
+[' (bande centrale)',' (central band)','（中间区格）'],[' (bande de rive)',' (edge band)','（边区格）'],
+["Vérification de l'effort tranchant (sans étriers)",'Shear check (without stirrups)','抗剪验算（无箍筋）'],
+['<th>Contrôle</th>','<th>Check</th>','<th>验算</th>'],['<th>V<sub>BL</sub> = 0,60·q·ln</th>','<th>V<sub>BL</sub> = 0.60·q·ln</th>','<th>V<sub>BL</sub> = 0.60·q·ln</th>'],
+['<th>0,7·βh·ft·b·h0</th>','<th>0.7·βh·ft·b·h0</th>','<th>0.7·βh·ft·b·h0</th>'],['<th>Résultat</th>','<th>Result</th>','<th>结果</th>'],
+['V ≤ 0,7 βh ft b h0 (βh = 1,0)','V ≤ 0.7 βh ft b h0 (βh = 1.0)','V ≤ 0.7 βh ft b h0 (βh = 1.0)'],
+['Non satisfait','Not satisfied','不满足'],['Satisfait','Satisfied','满足'],
+['Figure 3 · 图 3 Schéma de calcul et diagrammes M et V de la dalle (valeurs d\'une bande de 1 m)','Figure 3 · Calculation scheme and M and V diagrams of the slab (values for a 1 m strip)','图 3 板的计算简图及 M、V 图（1 m 板带取值）'],
+['(c) 弯矩图 Diagramme des moments fléchissants','(c) Bending-moment diagram','(c) 弯矩图'],
+['(d) 剪力图 Diagramme des efforts tranchants','(d) Shear-force diagram','(d) 剪力图'],
+// ---- secondary beam
+['2. Poutre secondaire L-1 (','2. Secondary beam L-1 (','2. 次梁 L-1 ('],
+['Poutre secondaire L-1','Secondary beam L-1','次梁 L-1'],
+['Tableau 2 · 表 2 Résistance en flexion','Table 2 · Flexural resistance','表 2 受弯承载力'],
+[' (section en T, type 1)',' (T-section, type 1)','（T 形截面，第一类）'],
+['<th>Armatures</th>','<th>Reinforcement</th>','<th>配筋</th>'],
+['<td class="ok">≤ 0,35</td>','<td class="ok">≤ 0.35</td>','<td class="ok">≤ 0.35</td>'],['<td class="ko">> 0,35</td>','<td class="ko">> 0.35</td>','<td class="ko">> 0.35</td>'],
+['<th>ξ ≤ 0,35</th>','<th>ξ ≤ 0.35</th>','<th>ξ ≤ 0.35</th>'],
+['Tableau 3 · 表 3 Effort tranchant','Table 3 · Shear force','表 3 受剪承载力'],
+['<th>V ≤ 0,25βc fc b h0</th>','<th>V ≤ 0.25βc fc b h0</th>','<th>V ≤ 0.25βc fc b h0</th>'],['<th>V > 0,7 ft b h0 ?</th>','<th>V > 0.7 ft b h0 ?</th>','<th>V > 0.7 ft b h0 ?</th>'],
+['<th>Asv/s requis (mm²/mm)</th>','<th>Asv/s required (mm²/mm)</th>','<th>所需 Asv/s (mm²/mm)</th>'],
+['<td>non (constructif)</td>','<td>no (detailing)</td>','<td>否（构造配置）</td>'],['<td>oui</td>','<td>yes</td>','<td>是</td>'],
+['0,25βc fc b h0 = ','0.25βc fc b h0 = ','0.25βc fc b h0 = '],[' kN · 0,7 ft b h0 = ',' kN · 0.7 ft b h0 = ',' kN · 0.7 ft b h0 = '],
+[' · ρsv,min = 0,24 ft/fyv = ',' · ρsv,min = 0.24 ft/fyv = ',' · ρsv,min = 0.24 ft/fyv = '],
+['Étriers retenus (2 branches) :','Stirrups selected (2 legs):','选用箍筋（双肢）：'],
+['Étriers poutre secondaire : Ø','Secondary beam stirrups: Ø','次梁箍筋：Ø'],[' · étriers Ø',' · stirrups Ø',' · 箍筋 Ø'],
+['Figure 5 · 图 5 Schéma de calcul et diagrammes M et V de la poutre secondaire','Figure 5 · Calculation scheme and M and V diagrams of the secondary beam','图 5 次梁的计算简图及 M、V 图'],
+['Travée 1 (bas)','Span 1 (bottom)','第 1 跨（下部）'],['Appui B (haut)','Support B (top)','B 支座（上部）'],['Travées 2, 3 (bas)','Spans 2, 3 (bottom)','第 2、3 跨（下部）'],['Travée 2 (bas)','Span 2 (bottom)','第 2 跨（下部）'],['Travée 2 (haut)','Span 2 (top)','第 2 跨（上部）'],
+['Coupes schématiques : armatures tendues seules, étriers Ø8 en rouge. 图 7','Schematic sections: tension bars only, Ø8 stirrups in red. Figure 7','示意截面：仅画受拉钢筋，Ø8 箍筋为红色。图 7'],
+['Coupes schématiques : armatures tendues seules, étriers Ø10 en rouge. 图 11','Schematic sections: tension bars only, Ø10 stirrups in red. Figure 11','示意截面：仅画受拉钢筋，Ø10 箍筋为红色。图 11'],
+// ---- main beam
+['3. Poutre principale KL-1 (','3. Main beam KL-1 (','3. 主梁 KL-1 ('],['Poutre principale KL-1','Main beam KL-1','主梁 KL-1'],
+['Charges concentrées au tiers de la portée : Gk = ','Concentrated loads at the third points of the span: Gk = ','跨度三分点集中荷载：Gk = '],
+[' kN ; Qk = ',' kN; Qk = ',' kN；Qk = '],
+['Tableau 4 · 表 4 Moments fléchissants','Table 4 · Bending moments','表 4 弯矩'],
+['Tableau 5 · 表 5 Efforts tranchants','Table 5 · Shear forces','表 5 剪力'],
+['<th>VB gauche</th>','<th>VB left</th>','<th>VB 左</th>'],['<th>VB droite</th>','<th>VB right</th>','<th>VB 右</th>'],
+['M = k1·G·l0 + k2·Q·l0 ; V = k3·G + k4·Q (coefficients du tableau E.1 : trois travées égales, deux charges au tiers). Numérateur : coefficient k ; dénominateur : valeur. ①: G sur toutes les travées ; ② Q sur travées 1 et 3 ; ③ (tableau 4) Q sur travée 2 ; ④ (tableau 4) / ③ (tableau 5) Q sur travées 1 et 2.','M = k1·G·l0 + k2·Q·l0; V = k3·G + k4·Q (coefficients of table E.1: three equal spans, two loads at the third points). Numerator: coefficient k; denominator: value. ①: G on all spans; ② Q on spans 1 and 3; ③ (table 4) Q on span 2; ④ (table 4) / ③ (table 5) Q on spans 1 and 2.','M = k1·G·l0 + k2·Q·l0；V = k3·G + k4·Q（附录表 E.1 系数：三跨等跨，三分点两个集中荷载）。分子：系数 k；分母：数值。①：G 作用于各跨；② Q 作用于第 1、3 跨；③（表 4）Q 作用于第 2 跨；④（表 4）/ ③（表 5）Q 作用于第 1、2 跨。'],
+['Enveloppes de la poutre principale (3 travées, 2 charges concentrées au tiers). 图 9 主梁内力包络图','Envelopes of the main beam (3 spans, 2 concentrated loads at the third points). Figure 9','主梁（3 跨，三分点两个集中荷载）内力包络图。图 9'],
+['(a) 弯矩包络图 Enveloppe des moments','(a) Bending-moment envelope','(a) 弯矩包络图'],
+['(b) 剪力包络图 Enveloppe des efforts tranchants (|V| max : A ','(b) Shear-force envelope (|V| max: A ','(b) 剪力包络图（|V| 最大值：A '],[' · B g. ',' · B left ',' · B 左 '],[' · B d. ',' · B right ',' · B 右 '],
+['Tableau 6 · 表 6 Résistance en flexion','Table 6 · Flexural resistance','表 6 受弯承载力'],
+['<td class="l">b ou bf′ (mm)</td>','<td class="l">b or bf′ (mm)</td>','<td class="l">b 或 bf′ (mm)</td>'],
+['<td class="l">As choisie (mm²)</td>','<td class="l">As provided (mm²)</td>','<td class="l">实配 As (mm²)</td>'],['<td class="l">Armatures</td>','<td class="l">Reinforcement</td>','<td class="l">配筋</td>'],
+['边跨跨中 Edge span','Edge span','边跨跨中'],['支座 B Support B','Support B','B 支座'],['中间跨跨中 Middle span','Middle span','中间跨跨中'],['中间跨(−) Middle span (−)','Middle span (−)','中间跨（−）'],
+[' kN → MB au nu du poteau = ',' kN → MB at the column face = ',' kN → 柱边 MB = '],
+[' kN·m · section en T : α1 fc bf′ hf′ (h0 − hf′/2) = ',' kN·m · T-section: α1 fc bf′ hf′ (h0 − hf′/2) = ',' kN·m · T 形截面：α1 fc bf′ hf′ (h0 − hf′/2) = '],
+[' → type 1 · As,min = ',' → type 1 · As,min = ',' → 第一类 · As,min = '],
+['Tableau 7 · 表 7 Résistance à l\'effort tranchant','Table 7 · Shear resistance','表 7 受剪承载力'],
+['<td class="l">0,25 βc fc b h0 (kN)</td>','<td class="l">0.25 βc fc b h0 (kN)</td>','<td class="l">0.25 βc fc b h0 (kN)</td>'],['<td class="l">0,7 ft b h0 (kN)</td>','<td class="l">0.7 ft b h0 (kN)</td>','<td class="l">0.7 ft b h0 (kN)</td>'],
+['<td class="l">Asv/s requis (mm²/mm)</td>','<td class="l">Asv/s required (mm²/mm)</td>','<td class="l">所需 Asv/s (mm²/mm)</td>'],['<td class="l">Étriers (Asv/s)</td>','<td class="l">Stirrups (Asv/s)</td>','<td class="l">箍筋 (Asv/s)</td>'],
+['<td class="l">Résultat</td>','<td class="l">Result</td>','<td class="l">结果</td>'],
+['边支座 A','Edge support A','边支座 A'],['B 支座(左)','Support B (left)','B 支座（左）'],['B 支座(右)','Support B (right)','B 支座（右）'],
+['ρsv,min = 0,24 ft/fyv = ','ρsv,min = 0.24 ft/fyv = ','ρsv,min = 0.24 ft/fyv = '],
+['. Suspentes sous les poutres secondaires : F = ','. Hanger bars at the secondary beams: F = ','。次梁处附加吊筋：F = '],
+[' · suspentes ',' · hanger bars ',' · 吊筋 '],[' · étriers ',' · stirrups ',' · 箍筋 '],
+// ---- 3D
+['3D · Charge croissante','3D · Increasing load','3D · 荷载递增'],
+['<label>Élément <select','<label>Element <select','<label>构件 <select'],['<label class="grow">Charge <input','<label class="grow">Load <input','<label class="grow">荷载 <input'],
+['Flèche amplifiée ×','Deflection magnified ×','挠度放大 ×'],['Moment M','Bending moment M','弯矩 M'],['Effort tranchant V','Shear force V','剪力 V'],['Déformée','Deformed shape','变形形态'],
+['Couleurs M/Mu et zone tendue','M/Mu colours and tension zone','M/Mu 颜色与受拉区'],['Arrêter','Stop','停止'],['Animer la charge','Animate the load','动画演示荷载'],['Vue 3D','3D view','三维视图'],['>Face<','>Front<','>正面<'],['>Dessus<','>Top<','>俯视<'],
+['<th>Charge</th>','<th>Load</th>','<th>荷载</th>'],['<th>Flèche (indicative)</th>','<th>Deflection (indicative)</th>','<th>挠度（参考值）</th>'],['<th>Utilisation en flexion</th>','<th>Flexural utilisation</th>','<th>受弯利用率</th>'],
+[' % de la charge de calcul',' % of the design load',' % 设计荷载'],['limite l0/','limit l0/','限值 l0/'],[' : dépassée',' : exceeded','：超限'],['atteint 100 % à ≈ ','reaches 100 % at ≈ ','达到 100% 约在 '],[' % de la charge',' % of the load',' % 荷载'],
+['Couleurs de la poutre : vert → rouge = M / Mu (Mu calculé avec les armatures choisies). Faces rouges : zone tendue (dessous en travée, dessus sur appui). Ruban bleu : moment M (tracé côté tendu) · ruban rouge : effort tranchant V. Flèche : M/EI intégré, EI = 0,5·Ec·I (section brute fissurée), ','Beam colours: green → red = M / Mu (Mu computed with the chosen bars). Red faces: tension zone (underside in spans, top at supports). Blue ribbon: bending moment M (drawn on the tension side) · red ribbon: shear force V. Deflection: M/EI integrated, EI = 0.5·Ec·I (gross cracked section), ','梁的颜色：绿 → 红 = M / Mu（Mu 按所选钢筋计算）。红色面：受拉区（跨中为下侧，支座为上侧）。蓝色带：弯矩 M（画在受拉侧）；红色带：剪力 V。挠度：M/EI 积分，EI = 0.5·Ec·I（毛截面折减）， '],
+['enveloppe de toutes les dispositions de Q ; flèche : charge pleine sur les 3 travées','envelope of all arrangements of Q; deflection: full load on the 3 spans','包络考虑 Q 的各种布置；挠度：三跨满载'],['charge pleine','full load','满载'],
+['flèche ','deflection ','挠度 '],
+['Glisser : tourner · molette : zoom · section dessinée à échelle exagérée','Drag: rotate · wheel: zoom · section drawn at exaggerated scale','拖动：旋转 · 滚轮：缩放 · 截面按夸大比例绘制'],
+// ---- summary
+['Synthèse','Summary','汇总'],['Élément','Element','构件'],['Armatures retenues','Reinforcement selected','选定配筋'],
+['Poutre secondaire','Secondary beam','次梁'],['Poutre principale','Main beam','主梁'],['Dalle','Slab','板'],
+['Travée 2 bas','Span 2 bottom','第 2 跨下部'],['Travée 2 haut','Span 2 top','第 2 跨上部'],['Travée 1','Span 1','第 1 跨'],['Appui B','Support B','B 支座'],
+['Toutes les vérifications principales sont satisfaites.','All the main checks are satisfied.','所有主要验算均满足。'],
+["Au moins une vérification n'est pas satisfaite : regarde les cases rouges dans les tableaux.",'At least one check is not satisfied: look at the red cells in the tables.','至少有一项验算不满足：请查看表中红色单元格。'],
+['Copier tous les tableaux (texte)','Copy all tables (text)','复制全部表格（文本）'],['Copié.','Copied.','已复制。'],['Copie refusée : sélectionne le texte ci-dessous.','Copy refused: select the text below.','复制被拒绝：请选中下面的文本。'],
+['<td>Non</td>','<td>No</td>','<td>否</td>'],['>Non<','>No<','>否<'],['Non','No','否'],
+// ---- curtailment
+['Arrêts de barres de la poutre principale et diagramme des matériaux','Bar curtailment of the main beam and material diagram','主梁钢筋截断与材料图'],
+['Tableau 8 · 表 8 Arrêt des barres de la poutre principale','Table 8 · Curtailment of the main-beam bars','表 8 主梁钢筋截断'],
+['<th>Barres</th>','<th>Bars</th>','<th>钢筋</th>'],['<th>Points théoriques de coupure (mm)</th>','<th>Theoretical cut-off points (mm)</th>','<th>理论截断点 (mm)</th>'],['<th>Extrémités réelles (mm)</th>','<th>Actual bar ends (mm)</th>','<th>实际端点 (mm)</th>'],
+['Travée de rive, lit inférieur ','Edge span, bottom bars ','边跨底筋 '],['Travée centrale, lit inférieur ','Middle span, bottom bars ','中间跨底筋 '],['Appui B, lit supérieur ','Support B, top bars ','B 支座面筋 '],
+[' (coupées en premier)',' (cut first)','（先截断）'],['ancrées dans B et C','anchored in B and C','锚入 B、C 支座'],['continues','continuous','连续'],
+['Barres continues du lit supérieur (travée centrale)','Continuous top bars (middle span)','连续面筋（中间跨）'],
+['Figure 10 · 图 10 Diagramme des matériaux de la poutre principale (enveloppe de M et moment résistant Mu)','Figure 10 · Material diagram of the main beam (envelope of M and resisting moment Mu)','图 10 主梁材料图（M 包络图与抵抗弯矩 Mu）'],
+['Mu = fy As (h0 − x/2), x = fy As / (α1 fc b). Chaque barre est arrêtée 20 d au-delà de son point de coupure théorique (arrondi à 50 mm vers l\'extérieur). C est le symétrique de B par rapport à x = ','Mu = fy As (h0 − x/2), x = fy As / (α1 fc b). Each bar is stopped 20 d beyond its theoretical cut-off point (rounded outward to 50 mm). C mirrors B about x = ','Mu = fy As (h0 − x/2)，x = fy As / (α1 fc b)。每根钢筋在理论截断点外延伸 20 d 后截断（向外取整到 50 mm）。C 支座与 B 支座关于 x = '],
+[' mm. Les points théoriques sont calculés ici sur l\'enveloppe exacte : ceux du devoir diffèrent par endroits (jusqu\'à ≈ 450 mm) ; les Mu sont identiques.',' mm. The theoretical points are computed here on the exact envelope: those of the assignment differ in places (by up to ≈ 450 mm); the Mu values are identical.',' mm 对称。此处的理论截断点按精确包络图计算，与作业中的数值个别处有差异（最大约 450 mm），Mu 值相同。'],
+['Mu (résistance) ≥ M (sollicitation) : ','Mu (resistance) ≥ M (demand): ','Mu（抗力）≥ M（作用）：'],
+['Ancrage continu : longueur d\'ancrage la = 0,14·fy·d/ft, recouvrement 1,6·la (voir l\'onglet Vérifications).','Continuous bars: anchorage length la = 0.14·fy·d/ft, lap 1.6·la (see the Checks tab).','连续钢筋：锚固长度 la = 0.14·fy·d/ft，搭接 1.6·la（见“附加验算”页）。'],
+['Moment (kN·m)','Moment (kN·m)','弯矩 (kN·m)'],
+['Mu des barres retenues','Mu of the retained bars','所选钢筋的 Mu'],['Enveloppe M max','M max envelope','M 最大包络'],['Enveloppe M min','M min envelope','M 最小包络'],
+// ---- checks
+['Vérifications supplémentaires (indicatives)','Additional checks (indicative)','附加验算（参考）'],
+['Tableau 9 · 表 9 Longueur d\'ancrage et de recouvrement','Table 9 · Anchorage and lap lengths','表 9 锚固与搭接长度'],
+['<th>la = 0,14·fy·d/ft (mm)</th>','<th>la = 0.14·fy·d/ft (mm)</th>','<th>la = 0.14·fy·d/ft (mm)</th>'],['<th>la retenue (50 mm sup.)</th>','<th>la adopted (up to 50 mm)</th>','<th>取用 la（进位到 50 mm）</th>'],['<th>Recouvrement 1,6·la (mm)</th>','<th>Lap 1.6·la (mm)</th>','<th>搭接长度 1.6·la (mm)</th>'],
+['Tableau 10 · 表 10 Flèche sous charge de service (indicative)','Table 10 · Deflection under service load (indicative)','表 10 正常使用荷载下的挠度（参考）'],
+['<th>Flèche (mm)</th>','<th>Deflection (mm)</th>','<th>挠度 (mm)</th>'],['<th>Limite (mm)</th>','<th>Limit (mm)</th>','<th>限值 (mm)</th>'],
+['Charges de service = gk + qk ; EI = 0,5·Ec·I (section brute fissurée). Vérification simplifiée : le calcul exact de GB 50010 (§ 7.2) utilise la rigidité B.','Service loads = gk + qk; EI = 0.5·Ec·I (gross cracked section). Simplified check: the exact GB 50010 calculation (§ 7.2) uses the stiffness B.','正常使用荷载 = gk + qk；EI = 0.5·Ec·I（毛截面折减）。简化验算：GB 50010 精确计算（§ 7.2）采用刚度 B。'],
+['Tableau 11 · 表 11 Ouverture de fissure (GB 50010 § 7.1.2, simplifié)','Table 11 · Crack width (GB 50010 § 7.1.2, simplified)','表 11 裂缝宽度（GB 50010 § 7.1.2，简化）'],
+['<th>Section</th><th>Mq (kN·m)</th>','<th>Section</th><th>Mq (kN·m)</th>','<th>截面</th><th>Mq (kN·m)</th>'],
+['<th>ρte</th>','<th>ρte</th>','<th>ρte</th>'],['<th>wmax (mm)</th>','<th>wmax (mm)</th>','<th>wmax (mm)</th>'],['<th>Limite (mm)</th>','<th>Limit (mm)</th>','<th>限值 (mm)</th>'],
+['Mq = M × (gk + ψq·qk)/(γG·gk + γQ·qk) ; σsq = Mq/(0,87·h0·As) ; ρte = As/(0,5·b·h) ≥ 0,01 ; ψ = 1,1 − 0,65·ftk/(ρte·σsq) ; wmax = 1,9·ψ·σsq/Es·(1,9·cs + 0,08·deq/ρte). Section en T : b = largeur de l\'âme.','Mq = M × (gk + ψq·qk)/(γG·gk + γQ·qk); σsq = Mq/(0.87·h0·As); ρte = As/(0.5·b·h) ≥ 0.01; ψ = 1.1 − 0.65·ftk/(ρte·σsq); wmax = 1.9·ψ·σsq/Es·(1.9·cs + 0.08·deq/ρte). T-section: b = web width.','Mq = M × (gk + ψq·qk)/(γG·gk + γQ·qk)；σsq = Mq/(0.87·h0·As)；ρte = As/(0.5·b·h) ≥ 0.01；ψ = 1.1 − 0.65·ftk/(ρte·σsq)；wmax = 1.9·ψ·σsq/Es·(1.9·cs + 0.08·deq/ρte)。T 形截面：b 取腹板宽度。'],
+['Poutre secondaire, ','Secondary beam, ','次梁，'],['Poutre principale, ','Main beam, ','主梁，'],
+['travée 1','span 1','第 1 跨'],['appui B','support B','B 支座'],['travée 2','span 2','第 2 跨'],
+['<th>Élément</th>','<th>Element</th>','<th>构件</th>'],
+];
+const DI=D.slice().sort((a,b)=>b[0].length-a[0].length),DMAP={};DI.forEach(d=>{DMAP[d[0]]=d;});
+const DRE=new RegExp(DI.map(d=>d[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+function TR(s){if(LANG==='fr')return s;const k=LANG==='en'?1:2;return String(s).replace(DRE,m=>DMAP[m][k]);}
+
 const r=(x,n)=>Math.round(x*Math.pow(10,n))/Math.pow(10,n);
 function sec(M,b,h0,fc,fy,nd,asd){ // alpha_s displayed rounded; xi from exact alpha_s, rounded; As from the displayed xi (as in the report)
   const ex=Math.abs(M)*1e6/(fc*b*h0*h0), xi=r(1-Math.sqrt(1-2*ex),nd), As=r(fc*b*h0*xi/fy,2);
@@ -213,6 +388,61 @@ function mbCurves(G,Q,l,N){ N=N||90;
   return {X:X,Mx:Mx,Mn:Mn,Vx:Vx,Vn:Vn};}
 
 
+// ---- Table 8: curtailment of the main-beam bars + material diagram data ----
+function muOf(bars,h0,b,fc,fy){const As=barArea(bars);const x=fy*As/(fc*b);return {Mu:fy*As*(h0-x/2)/1e6,As:As,x:x};}
+function crossings(X,Y,lvl,x0,x1,above){ // x (mm) where Y crosses lvl inside [x0,x1]; returns first and last crossing of the "above" region
+  let first=null,last=null;
+  for(let i=0;i<X.length-1;i++){const xa=X[i]*1000,xb=X[i+1]*1000;if(xb<x0||xa>x1)continue;
+    const ya=above?Y[i]-lvl:lvl-Y[i],yb=above?Y[i+1]-lvl:lvl-Y[i+1];
+    if(ya<=0&&yb>0||ya>0&&yb<=0){const t=ya/(ya-yb);const xx=xa+t*(xb-xa);if(first===null)first=xx;last=xx;}}
+  return {first:first,last:last};}
+function splitBars(bars,remove){ // remove: [[n,d]] taken out of bars
+  const out=[];bars.forEach(([n,d])=>{let k=n;remove.forEach(([rn,rd])=>{if(rd===d)k-=rn;});if(k>0)out.push([k,d]);});return out;}
+function r50(x,up){return up?Math.ceil((x-2)/50)*50:Math.floor((x+2)/50)*50;}
+function curtail(m,p,cv,pick){ // pick(key) -> bars chosen
+  const l=m.l0*1000,fc=p.fc,fy=p.fy,rows=[];
+  const h0r=(n)=>p.hm-p.cA-(n>rowCap(p.bm,25)?25:0); // one or two layers
+  const bM1=pick('M1'),bB=pick('B'),bM2=pick('M2'),bM2n=pick('M2n');
+  const info={l:l,rows:[],mats:[]};
+  // 1) edge span bottom: remove 2 bars of the largest diameter
+  if(bM1.length){const nT=bM1.reduce((s,x)=>s+x[0],0);const dmax=Math.max(...bM1.map(x=>x[1]));
+    const full=muOf(bM1,h0r(nT),m.bf,fc,fy);
+    if(nT>=4){const rest=splitBars(bM1,[[2,dmax]]);const nr=nT-2,mr=muOf(rest,h0r(nr),m.bf,fc,fy);
+      const c=crossings(cv.X,cv.Mx,mr.Mu,0,l,true);
+      const ok=c.first!==null;const a=ok?r50(c.first-20*dmax,false):null,b2=ok?r50(c.last+20*dmax,true):null;
+      info.rows.push({k:'edge',from:bM1,to:rest,Mu:[full.Mu,mr.Mu],cut:ok?[c.first,c.last]:null,ends:ok?[a,b2]:null,cutBars:[2,dmax],h0:[h0r(nT),h0r(nr)]});
+      info.mats.push({kind:'pos',x0:0,x1:l,Mu:mr.Mu,lab:barLabel(rest)});
+      if(ok)info.mats.push({kind:'pos',x0:a,x1:b2,Mu:full.Mu,lab:barLabel(bM1)});
+    }else{info.rows.push({k:'edge',from:bM1,to:bM1,Mu:[full.Mu,full.Mu],cut:null,ends:null,h0:[h0r(nT),h0r(nT)]});info.mats.push({kind:'pos',x0:0,x1:l,Mu:full.Mu,lab:barLabel(bM1)});}}
+  // 2) middle span bottom: anchored in B, C
+  if(bM2.length){const nT=bM2.reduce((s,x)=>s+x[0],0);const u=muOf(bM2,h0r(nT),m.bf,fc,fy);
+    info.rows.push({k:'mid',bars:bM2,Mu:u.Mu,need:m.mmax.M2.v});info.mats.push({kind:'pos',x0:l,x1:2*l,Mu:u.Mu,lab:barLabel(bM2),mirror:false});}
+  // 3) support B top (h0 = h - cB): stages
+  if(bB.length){const cont=bM2n||[];const uB=muOf(bB,m.h0b,p.bm,fc,fy);
+    let rem=bB.map(x=>x.slice());cont.forEach(([n,d])=>{rem=splitBars(rem,[[n,d]]);});
+    const stages=[];let cur=bB;const groups=rem.slice().sort((a,b)=>a[1]-b[1]); // smaller diameter cut first
+    groups.forEach(g=>{const next=splitBars(cur,[g]);stages.push({cut:g,from:cur,to:next});cur=next;});
+    info.rows.push({k:'B',bars:bB,Mu:uB.Mu,need:m.MBe});
+    stages.forEach((s,i)=>{const mu=muOf(s.to,s.to.length&&i<stages.length-1?m.h0b:p.hm-p.cA,i<stages.length-1?p.bm:p.bm,fc,fy);
+      const dcut=s.cut[1];const lv=i<stages.length-1?muOf(s.to,m.h0b,p.bm,fc,fy).Mu:muOf(s.to,p.hm-p.cA,p.bm,fc,fy).Mu;
+      // theoretical points around B (x=l): nearest crossings of -Mn with lv on both sides
+      let xl=null,xr=null;
+      for(let i2=0;i2<cv.X.length-1;i2++){const xa=cv.X[i2]*1000,xb=cv.X[i2+1]*1000,ya=-cv.Mn[i2]-lv,yb=-cv.Mn[i2+1]-lv;
+        if((ya<=0&&yb>0||ya>0&&yb<=0)){const t=ya/(ya-yb),xx=xa+t*(xb-xa);if(xx<l&&xx>0.2*l)xl=(xl===null||xx>xl)?xx:xl;if(xx>l&&xx<1.8*l)xr=(xr===null)?xx:xr;}}
+      const ends=(xl!==null&&xr!==null)?[r50(xl-20*dcut,false),r50(xr+20*dcut,true)]:null;
+      info.rows.push({k:'Bcut',i:i,n:stages.length,from:s.from,to:s.to,cutBars:s.cut,Mu:lv,cut:xl!==null&&xr!==null?[xl,xr]:null,ends:ends});
+      if(ends)info.mats.push({kind:'neg',x0:ends[0],x1:ends[1],Mu:muOf(s.from,m.h0b,p.bm,fc,fy).Mu,lab:barLabel(s.from)});});
+    if(cont.length){const u=muOf(cont,p.hm-p.cA,p.bm,fc,fy);const dc=Math.max(...cont.map(x=>x[1]));const la=Math.ceil(0.14*fy*dc/p.ft/50)*50;const lastE=info.rows.filter(r=>r.k==='Bcut'&&r.ends).map(r=>r.ends[0]).pop();
+    const xs=lastE!==undefined?Math.max(0,lastE-la):0.3*l;info.rows.push({k:'cont',bars:cont,Mu:u.Mu,need:Math.abs(m.mmin.M2.v),ends:[xs,3*l-xs]});info.mats.push({kind:'neg',x0:xs,x1:3*l-xs,Mu:u.Mu,lab:barLabel(cont),mirror:false});}}
+  return info;}
+
+// ---- extra checks ----
+function laOf(d,fy,ft){const la=0.14*fy*d/ft;return {la:la,laR:Math.ceil(la/50)*50,lap:1.6*Math.ceil(la/50)*50};}
+function crackW(Mq,b,h,h0,bars,ftk,cs){const As=barArea(bars);if(!As||Mq<=0)return null;const ss=Mq*1e6/(0.87*h0*As);
+  const rte=Math.max(As/(0.5*b*h),0.01);const psi=Math.min(1,Math.max(0.2,1.1-0.65*ftk/(rte*ss)));
+  const sn=bars.reduce((a,x)=>a+x[0]*x[1]*x[1],0),sd=bars.reduce((a,x)=>a+x[0]*x[1],0),deq=sn/sd;
+  const w=1.9*psi*ss/2e5*(1.9*cs+0.08*deq/rte);return {Mq:Mq,ss:ss,rte:rte,psi:psi,deq:deq,w:w};}
+
 const NAVY='#1F4E79',RED='#B3282D',GREY='#6b7a8c',LN='#9aa8ba';
 const fx=(x,d=2)=>Number(x).toFixed(d);
 const T=(x,y,t,o={})=>`<text x="${fx(x,1)}" y="${fx(y,1)}" font-size="${o.fs||11}" text-anchor="${o.a||'middle'}" fill="${o.c||'#1F2937'}" stroke="#fff" stroke-width="3" paint-order="stroke"${o.b?' font-weight="700"':''}>${t}</text>`;
@@ -319,6 +549,23 @@ function secFig(o){ // {b,h,bf,hf,bars:[[n,d]],top:boolean,stir,cover,title,As}
   b+=T(cx,H-4,o.title,{fs:11,b:1,c:NAVY});
   return `<svg viewBox="0 0 ${W} ${H}" width="230" font-family="system-ui,'Microsoft YaHei',sans-serif">${b}</svg>`;
 }
+// ---- Figure 10 : material diagram of the main beam ----
+function matFig(info,cv,m){
+  const W=800,ml=64,mr=30,l=m.l0*1000,tot=3*l,sx=(W-ml-mr)/tot,x=v=>ml+v*sx;let b='';
+  const mx=Math.max(...cv.Mx,...cv.Mn.map(Math.abs),...info.mats.map(z=>z.Mu))*1.08,ymid=190,sc=150/mx,Y=v=>ymid-v*sc;
+  const H=ymid+150+60;
+  for(let i=0;i<=3;i++)b+=L(x(i*l),ymid-165,x(i*l),ymid+165,LN,.7,'5 3 1 3')+T(x(i*l),ymid-170,'ABCD'[i],{fs:11,c:NAVY,b:1});
+  b+=L(x(0),ymid,x(tot),ymid,'#1F2937',1.2)+T(ml-54,22,'Moment (kN·m)',{a:'start',b:1,fs:12});
+  const X=cv.X,pl=a=>X.map((v,i)=>fx(x(v*1000),1)+','+fx(Y(a[i]),1)).join(' ');
+  b+=`<polyline points="${pl(cv.Mx)}" fill="none" stroke="${NAVY}" stroke-width="1.5" stroke-dasharray="5 3"/><polyline points="${pl(cv.Mn)}" fill="none" stroke="${RED}" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+  // Mu steps (mirrored about x = 1.5 l)
+  const seg=(x0,x1,Mu,sign,c,lab,dy)=>{const y=Y(sign*Mu);return L(x(x0),y,x(x1),y,c,2.6)+L(x(x0),y,x(x0),ymid,c,1)+L(x(x1),y,x(x1),ymid,c,1)+(lab?T(x((x0+x1)/2),y+dy,lab,{fs:9.5,c:c,b:1}):'');};
+  info.mats.forEach(z=>{const s=z.kind==='pos'?1:-1,c=z.kind==='pos'?NAVY:RED,dy=z.kind==='pos'?-6:14,lab=z.lab+' · Mu = '+fx(z.Mu,1);
+    b+=seg(z.x0,z.x1,z.Mu,s,c,lab,dy);
+    if(z.mirror!==false)b+=seg(tot-z.x1,tot-z.x0,z.Mu,s,c,'',dy);});
+  b+=T(x(tot/2),H-10,'x (mm) · '+'0 → '+fx(tot,0),{fs:10,c:GREY});
+  b+=L(x(0),H-34,x(0)+40,H-34,NAVY,1.5,'5 3')+T(x(0)+46,H-30,'Enveloppe M max',{a:'start',fs:10})+L(x(0)+170,H-34,x(0)+210,H-34,RED,1.5,'5 3')+T(x(0)+216,H-30,'Enveloppe M min',{a:'start',fs:10})+L(x(0)+340,H-34,x(0)+380,H-34,'#1F2937',2.6)+T(x(0)+386,H-30,'Mu des barres retenues',{a:'start',fs:10});
+  return svgWrap(W,H,b,'Figure 10 · 图 10 Diagramme des matériaux de la poutre principale (enveloppe de M et moment résistant Mu)');}
 
 // ================= 3D viewer (canvas, no external library) =================
 const S3={el:'main',lam:1,amp:1,showM:true,showV:true,showW:true,showU:true,yaw:0.55,pitch:0.30,zoom:1,anim:false,dir:1};
@@ -459,59 +706,59 @@ function draw3(){
     ctx.globalAlpha=it.a;ctx.fillStyle=`rgb(${it.c.map(Math.round)})`;ctx.fill();
     ctx.globalAlpha=1;ctx.strokeStyle=it.edge?`rgba(${it.c.map(Math.round)},0.95)`:'rgba(20,30,50,0.18)';ctx.lineWidth=it.edge?1.2:0.6;ctx.stroke();}
   ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';
-  for(const lb of sc.labels){if(!lb.on)continue;const q=proj(rot(lb.at));ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.strokeText(lb.t,q[0],q[1]);ctx.fillStyle=lb.c;ctx.fillText(lb.t,q[0],q[1]);}
-  ctx.font='12px system-ui,sans-serif';ctx.textAlign='left';ctx.fillStyle='#4b5b70';ctx.fillText('Glisser : tourner · molette : zoom · section dessinée à échelle exagérée',10,ch-10);
+  for(const lb of sc.labels){if(!lb.on)continue;const q=proj(rot(lb.at));ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.9)';const tt=TR(lb.t);ctx.strokeText(tt,q[0],q[1]);ctx.fillStyle=lb.c;ctx.fillText(tt,q[0],q[1]);}
+  ctx.font='12px system-ui,sans-serif';ctx.textAlign='left';ctx.fillStyle='#4b5b70';ctx.fillText(TR('Glisser : tourner · molette : zoom · section dessinée à échelle exagérée'),10,ch-10);
   readout(mod,sc.stats);}
 function readout(mod,st){const el=document.getElementById('rd3');if(!el)return;
   const lam=S3.lam,um=st.umax,pct=(um*100).toFixed(0),cls=um>1?'ko':(um>0.8?'':'ok'),lim=mod.lim;
   const wmm=st.wmax*1000,okw=wmm<=lim;
   const lamU=lam/Math.max(um,1e-9);
-  el.innerHTML=`<table><tr><th>Charge</th><th>M+ max</th><th>M− max</th><th>V max</th><th>Flèche (indicative)</th><th>Utilisation en flexion</th></tr>
+  el.innerHTML=TR(`<table><tr><th>Charge</th><th>M+ max</th><th>M− max</th><th>V max</th><th>Flèche (indicative)</th><th>Utilisation en flexion</th></tr>
   <tr><td>${(lam*100).toFixed(0)} % de la charge de calcul<br><span class="note">${mod.loads.txt.replace(/([\d.]+)/g,x=>f(parseFloat(x)*lam,2))}</span></td><td>${f(st.Mp)} kN·m</td><td>${f(st.Mn)} kN·m</td><td>${f(st.Vm)} kN</td>
   <td class="${okw?'ok':'ko'}">${f(wmm,1)} mm<br><span class="note">limite l0/${(mod.l*1000/lim).toFixed(0)} = ${f(lim,1)} mm</span></td>
   <td class="${um>1?'ko':(um>0.8?'':'ok')}"${um>0.8&&um<=1?' style="background:#FFE699;font-weight:700"':''}>${pct} %${um>1?' : dépassée':''}<br><span class="note">atteint 100 % à ≈ ${(lamU*100).toFixed(0)} % de la charge</span></td></tr></table>
-  <p class="note">Couleurs de la poutre : vert → rouge = M / Mu (Mu calculé avec les armatures choisies). Faces rouges : zone tendue (dessous en travée, dessus sur appui). Ruban bleu : moment M (tracé côté tendu) · ruban rouge : effort tranchant V. Flèche : M/EI intégré, EI = 0,5·Ec·I (section brute fissurée), ${mod.ref||'charge pleine'}.</p>`;}
+  <p class="note">Couleurs de la poutre : vert → rouge = M / Mu (Mu calculé avec les armatures choisies). Faces rouges : zone tendue (dessous en travée, dessus sur appui). Ruban bleu : moment M (tracé côté tendu) · ruban rouge : effort tranchant V. Flèche : M/EI intégré, EI = 0,5·Ec·I (section brute fissurée), ${mod.ref||'charge pleine'}.</p>`);}
 function pane3d(){const opt=[['dalle','Dalle (bande de 1 m)'],['sec','Poutre secondaire L-1'],['main','Poutre principale KL-1']];
   return `<div class="card"><h2>3D · Charge croissante</h2>
   <div class="ctl3"><label>Élément <select id="el3">${opt.map(o=>`<option value="${o[0]}"${S3.el===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
   <label class="grow">Charge <input id="lam3" type="range" min="0" max="3" step="0.01" value="${S3.lam}"><b id="lamv">${(S3.lam*100).toFixed(0)} %</b></label>
   <label class="grow">Flèche amplifiée ×<input id="amp3" type="range" min="0.2" max="3" step="0.05" value="${S3.amp}"></label></div>
   <div class="ctl3 chk"><label><input type="checkbox" id="sM" ${S3.showM?'checked':''}>Moment M</label><label><input type="checkbox" id="sV" ${S3.showV?'checked':''}>Effort tranchant V</label><label><input type="checkbox" id="sW" ${S3.showW?'checked':''}>Déformée</label><label><input type="checkbox" id="sU" ${S3.showU?'checked':''}>Couleurs M/Mu et zone tendue</label>
-  <button class="act" id="an3" type="button">${S3.anim?'Arrêter':'Animer la charge'}</button><button class="act2" id="v1" type="button">Vue 3D</button><button class="act2" id="v2" type="button">Face</button><button class="act2" id="v3" type="button">Dessus</button></div>
-  <canvas id="cv3" style="width:100%;height:520px;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:grab;display:block"></canvas>
+  <button class="act" id="an3" type="button">${TR(S3.anim?'Arrêter':'Animer la charge')}</button><button class="act2" id="v1" type="button">Vue 3D</button><button class="act2" id="v2" type="button">Face</button><button class="act2" id="v3" type="button">Dessus</button></div>
+  <canvas id="cv3" style="width:100%;height:min(520px,72vh);border:1px solid var(--line);border-radius:8px;touch-action:pan-y;cursor:grab;display:block"></canvas>
   <div id="rd3"></div></div>`;}
-let RAF=0,LAST=0,DRAG=null;
+let RAF=0,LAST=0,DRAG=null,PEND=0;function sched3(){if(PEND)return;PEND=1;requestAnimationFrame(()=>{PEND=0;draw3();});}
 function anim3(ts){if(!S3.anim){RAF=0;return;}const dt=Math.min(0.05,(ts-LAST)/1000);LAST=ts;S3.lam+=S3.dir*dt*0.5;if(S3.lam>=3){S3.lam=3;S3.dir=-1;}if(S3.lam<=0){S3.lam=0;S3.dir=1;}
   const e=document.getElementById('lam3');if(e){e.value=S3.lam;document.getElementById('lamv').textContent=(S3.lam*100).toFixed(0)+' %';}draw3();RAF=requestAnimationFrame(anim3);}
 function bind3(){const g=id=>document.getElementById(id);if(!g('cv3'))return;
   g('el3').onchange=e=>{S3.el=e.target.value;draw3();};
-  g('lam3').oninput=e=>{S3.lam=parseFloat(e.target.value);g('lamv').textContent=(S3.lam*100).toFixed(0)+' %';draw3();};
+  g('lam3').oninput=e=>{S3.lam=parseFloat(e.target.value);g('lamv').textContent=(S3.lam*100).toFixed(0)+' %';sched3();};
   g('amp3').oninput=e=>{S3.amp=parseFloat(e.target.value);draw3();};
   for(const [id,k] of [['sM','showM'],['sV','showV'],['sW','showW'],['sU','showU']])g(id).onchange=e=>{S3[k]=e.target.checked;draw3();};
-  g('an3').onclick=()=>{S3.anim=!S3.anim;g('an3').textContent=S3.anim?'Arrêter':'Animer la charge';if(S3.anim&&!RAF){LAST=performance.now();RAF=requestAnimationFrame(anim3);}};
+  g('an3').onclick=()=>{S3.anim=!S3.anim;g('an3').textContent=TR(S3.anim?'Arrêter':'Animer la charge');if(S3.anim&&!RAF){LAST=performance.now();RAF=requestAnimationFrame(anim3);}};
   g('v1').onclick=()=>{S3.yaw=0.55;S3.pitch=0.30;S3.zoom=1;draw3();};g('v2').onclick=()=>{S3.yaw=0;S3.pitch=0;S3.zoom=1;draw3();};g('v3').onclick=()=>{S3.yaw=0;S3.pitch=1.45;S3.zoom=1;draw3();};
   const cv=g('cv3');
   cv.onpointerdown=e=>{DRAG=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';};
-  cv.onpointermove=e=>{if(!DRAG)return;S3.yaw+=(e.clientX-DRAG[0])*0.008;S3.pitch=Math.max(-0.2,Math.min(1.5,S3.pitch+(e.clientY-DRAG[1])*0.006));DRAG=[e.clientX,e.clientY];draw3();};
+  cv.onpointermove=e=>{if(!DRAG)return;S3.yaw+=(e.clientX-DRAG[0])*0.008;S3.pitch=Math.max(-0.2,Math.min(1.5,S3.pitch+(e.clientY-DRAG[1])*0.006));DRAG=[e.clientX,e.clientY];sched3();};
   cv.onpointerup=cv.onpointercancel=()=>{DRAG=null;cv.style.cursor='grab';};
-  cv.onwheel=e=>{e.preventDefault();S3.zoom=Math.max(0.5,Math.min(3,S3.zoom*(e.deltaY<0?1.1:0.91)));draw3();};
+  cv.onwheel=e=>{e.preventDefault();S3.zoom=Math.max(0.5,Math.min(3,S3.zoom*(e.deltaY<0?1.1:0.91)));sched3();};
   draw3();}
 addEventListener('resize',()=>{if(document.getElementById('cv3'))draw3();});
 
 const $=id=>document.getElementById(id), nv=id=>parseFloat($(id).value), f=(x,d=2)=>Number(x).toFixed(d);
 const strip=h=>String(h).replace(/<select[^>]*>[\s\S]*?<option selected>([^<]*)<\/option>[\s\S]*?<\/select>/g,'$1').replace(/<[^>]+>/g,'').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&nbsp;/g,' ');
 let REP=[],TAB=(location.hash||'#plan').slice(1),SEL={};
-const TABS=[['plan','Plan et données'],['dalle','1 · Dalle'],['secondaire','2 · Poutre secondaire'],['principale','3 · Poutre principale'],['3d','3D · Charge croissante'],['synthese','Synthèse et copie']];
+const TABS=[['plan','Plan et données'],['dalle','1 · Dalle'],['secondaire','2 · Poutre secondaire'],['principale','3 · Poutre principale'],['3d','3D · Charge croissante'],['arrets','Arrêts de barres'],['verif','Vérifications'],['synthese','Synthèse et copie']];
 const OKC=(ok,a='OK',b='Non')=>({t:ok?a:b,c:ok?'ok':'ko'});
-function tbl(head,rows){REP.push(head.map(strip).join('\t'));rows.forEach(r=>REP.push(r.map(c=>strip(typeof c==='object'?c.t:c)).join('\t')));REP.push('');
- return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>typeof c==='object'?`<td class="${c.c||''}">${c.t}</td>`:`<td${i===0?' class="l"':''}>${c}</td>`).join('')}</tr>`).join('')}</table>`;}
+function tbl(head,rows){REP.push(head.map(h=>strip(TR('<th>'+h+'</th>'))).join('\t'));rows.forEach(r=>REP.push(r.map((c,i)=>strip(TR(typeof c==='object'?`<td class="${c.c||''}">${c.t}</td>`:(i===0?`<td class="l">${c}</td>`:`<td>${c}</td>`)))).join('\t')));REP.push('');
+ return `<div class="tw"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>typeof c==='object'?`<td class="${c.c||''}">${c.t}</td>`:`<td${i===0?' class="l"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;}
 const fr=(k,v)=>`<span class="fr"><i>${k}</i><b>${v}</b></span>`;
-function title(t){REP.push('== '+strip(t)+' ==');return t;}
+function title(t){REP.push('== '+strip(TR(t))+' ==');return t;}
 function pickSel(id,ch){const lab=SEL[id];const o=ch.opts.find(x=>barLabel(x.bars)===lab)||ch.opts[0];return o;}
 function selBox(id,ch){if(!ch.opts.length)return '—';const cur=pickSel(id,ch);return `<select data-sel="${id}">${ch.opts.map(o=>`<option${o===cur?' selected':''}>${barLabel(o.bars)}</option>`).join('')}</select>`;}
 function run(){
  REP=[];
- const P={spacing:nv('spacing'),bw:nv('b'),b:nv('b'),h:nv('h'),hs:nv('h'),finish:nv('finish'),plaster:nv('plaster'),qk:nv('qk'),gG:nv('gG'),gQ:nv('gQ'),fc:nv('fc'),ft:nv('ft'),fy:nv('fy'),fyv:nv('fyv'),reduce:$('reduce').checked,ln:nv('ln'),slabG:0,Ls:nv('Ls'),lm:nv('lm'),col:nv('col'),bm:nv('bm'),hm:nv('hm'),cA:nv('cA'),cB:nv('cB')};
+ const P={spacing:nv('spacing'),bw:nv('b'),b:nv('b'),h:nv('h'),hs:nv('h'),finish:nv('finish'),plaster:nv('plaster'),qk:nv('qk'),gG:nv('gG'),gQ:nv('gQ'),fc:nv('fc'),ft:nv('ft'),fy:nv('fy'),fyv:nv('fyv'),reduce:$('reduce').checked,ln:nv('ln'),slabG:0,Ls:nv('Ls'),lm:nv('lm'),col:nv('col'),bm:nv('bm'),hm:nv('hm'),cA:nv('cA'),cB:nv('cB'),ftk:nv('ftk'),psiq:nv('psiq'),wlim:nv('wlim'),cs:nv('cs')};
  const B=Object.assign({},P,{h:nv('hb'),hs:nv('h')});
  const s=slab(P), b=sbeam(B), m=mbeam(Object.assign({},P,{hs:nv('h')}),b), cv=mbCurves(m.G,m.Q,m.l0);
  const pan={};
@@ -540,7 +787,7 @@ function run(){
  const rs=b.shear.map(x=>[x.key,f(x.V),OKC(x.ok,'OK','Non'),x.V>b.Vc0?'oui':'non (constructif)',x.asvs>0?f(x.asvs,3):'—']);
  hb+=`<h3>Tableau 3 · 表 3 Effort tranchant</h3>`+tbl(['Section','V (kN)','V ≤ 0,25βc fc b h0','V > 0,7 ft b h0 ?','Asv/s requis (mm²/mm)'],rs);
  hb+=`<p class="note">0,25βc fc b h0 = ${f(b.Vmax,1)} kN · 0,7 ft b h0 = ${f(b.Vc0,2)} kN · ρsv,min = 0,24 ft/fyv = ${f(b.rmin,5)} → Asv/s min = ${f(b.minAsvs,3)} mm²/mm.</p>`;
- if(b.stirrup){hb+=`<p><span class="key">Étriers retenus (2 branches) :</span> <span class="res" style="padding:2px 8px;border-radius:4px">Ø${b.stirrup.d}@${b.stirrup.s}</span> · Asv = ${b.stirrup.Asv} mm² · Asv/s = ${f(b.stirrup.a,3)} mm²/mm · ρsv = ${f(b.stirrup.rho,5)} ${b.stirrup.rho>=b.rmin?'≥':'<'} ρsv,min</p>`;REP.push('Étriers poutre secondaire : Ø'+b.stirrup.d+'@'+b.stirrup.s);}
+ if(b.stirrup){hb+=`<p><span class="key">Étriers retenus (2 branches) :</span> <span class="res" style="padding:2px 8px;border-radius:4px">Ø${b.stirrup.d}@${b.stirrup.s}</span> · Asv = ${b.stirrup.Asv} mm² · Asv/s = ${f(b.stirrup.a,3)} mm²/mm · ρsv = ${f(b.stirrup.rho,5)} ${b.stirrup.rho>=b.rmin?'≥':'<'} ρsv,min</p>`;REP.push(TR('Étriers poutre secondaire : Ø')+b.stirrup.d+'@'+b.stirrup.s);}
  {const l=b.l,q=b.q,k=q*l*l,Ms=[-k/24,-k/11,-k/14,-k/14,-k/11,-k/24],Mm=[k/14,k/16,k/16,k/16,k/14];
   const c=[[.45,.6],[.55,.55],[.55,.55],[.55,.55],[.6,.45]];const Vv=c.map(([a,bb])=>[a*q*l,-bb*q*l]);
   hb+=contFig({n:5,qlab:`q = ${f(q)} kN/m`,llab:`l0 = ${f(l*1000,0)} mm`,sup:['A','B','C','C','B','A'],unitM:'kN·m',unitV:'kN',Ms,Mm,Vv,title:'Figure 5 · 图 5 Schéma de calcul et diagrammes M et V de la poutre secondaire'});}
@@ -575,23 +822,57 @@ function run(){
  hm+=`<div class="secs">${mbSec('M1',false,'Travée 1 (bas)')}${mbSec('B',true,'Appui B (haut)')}${mbSec('M2',false,'Travée 2 (bas)')}${mbSec('M2n',true,'Travée 2 (haut)')}</div><p class="note">Coupes schématiques : armatures tendues seules, étriers Ø10 en rouge. 图 11</p>`;
  pan.principale=hm+'</div>';
  MODELS=buildModels({s:s,b:b,m:m,P:P,B:B,chS:chS,pickSel:pickSel}); pan['3d']=pane3d();
+ // ---------- bar curtailment (Table 8, Figure 10) ----------
+ const info=curtail(m,P,cv,bar),bl=x=>barLabel(x),ends=e=>e?f(e[0],0)+' ~ '+f(e[1],0):'—';
+ const r8=[];
+ for(const r of info.rows){
+  if(r.k==='edge')r8.push(['Travée de rive, lit inférieur '+bl(r.from)+(r.cut?' → '+bl(r.to):''),f(r.Mu[0],1)+(r.cut?' → '+f(r.Mu[1],1):''),r.cut?f(r.cut[0],0)+' / '+f(r.cut[1],0):'—',r.ends?bl([r.cutBars])+' : '+ends(r.ends):'—']);
+  else if(r.k==='mid')r8.push(['Travée centrale, lit inférieur '+bl(r.bars),{t:f(r.Mu,1)+(r.Mu>=r.need?' ≥ ':' < ')+f(r.need,2),c:r.Mu>=r.need?'ok':'ko'},'—','ancrées dans B et C']);
+  else if(r.k==='B')r8.push(['Appui B, lit supérieur '+bl(r.bars),{t:f(r.Mu,1)+(r.Mu>=r.need?' ≥ ':' < ')+f(r.need,2),c:r.Mu>=r.need?'ok':'ko'},'—','—']);
+  else if(r.k==='Bcut')r8.push([bl([r.cutBars])+(r.i===0?' (coupées en premier)':'')+' → '+bl(r.to),f(r.Mu,1),r.cut?f(r.cut[0],0)+' / '+f(r.cut[1],0):'—',r.ends?bl([r.cutBars])+' : '+ends(r.ends):'—']);
+  else if(r.k==='cont')r8.push(['Barres continues du lit supérieur (travée centrale) '+bl(r.bars),{t:f(r.Mu,1)+(r.Mu>=r.need?' ≥ ':' < ')+f(r.need,2),c:r.Mu>=r.need?'ok':'ko'},'—',bl(r.bars)+' : '+ends(r.ends)]);}
+ pan.arrets=`<div class="card"><h2>${title('Arrêts de barres de la poutre principale et diagramme des matériaux')}</h2>${matFig(info,cv,m)}<h3>Tableau 8 · 表 8 Arrêt des barres de la poutre principale</h3>${tbl(['Barres','Mu (kN·m)','Points théoriques de coupure (mm)','Extrémités réelles (mm)'],r8)}
+  <p class="note">Mu = fy As (h0 − x/2), x = fy As / (α1 fc b). Chaque barre est arrêtée 20 d au-delà de son point de coupure théorique (arrondi à 50 mm vers l'extérieur). C est le symétrique de B par rapport à x = ${f(1.5*m.l0*1000,0)} mm. Les points théoriques sont calculés ici sur l'enveloppe exacte : ceux du devoir diffèrent par endroits (jusqu'à ≈ 450 mm) ; les Mu sont identiques.</p>
+  <p class="note">Ancrage continu : longueur d'ancrage la = 0,14·fy·d/ft, recouvrement 1,6·la (voir l'onglet Vérifications).</p></div>`;
+ // ---------- additional checks ----------
+ const ds=new Set();[...b.sections.map(x=>pickSel('S'+x.key,chS[x.key])),...m.sections.map(x=>pickSel('M'+x.key,x.ch)),m.hanger.pick].forEach(o=>{if(o)o.bars.forEach(z=>ds.add(z[1]));});
+ const r9=[...ds].sort((a,c)=>a-c).map(d=>{const z=laOf(d,P.fy,P.ft);return ['Ø'+d,f(z.la,0),f(z.laR,0),f(z.lap,0)];});
+ let vv=`<div class="card"><h2>${title('Vérifications supplémentaires (indicatives)')}</h2><h3>Tableau 9 · 表 9 Longueur d'ancrage et de recouvrement</h3>`+tbl(['Ø (mm)','la = 0,14·fy·d/ft (mm)','la retenue (50 mm sup.)','Recouvrement 1,6·la (mm)'],r9);
+ const lamS=(r)=>(1+r)/(P.gG+P.gQ*r),gks=P.finish+P.plaster+25*P.h/1000;
+ const MD=MODELS,r10=[['dalle','Dalle (bande de 1 m)',P.qk/gks],['sec','Poutre secondaire L-1',b.qk/b.gk],['main','Poutre principale KL-1',m.Qk/m.Gk]].map(([k,nm,r])=>{const md=MD[k],w=Math.max(...md.w)*lamS(r)*1000;return [nm,f(w,1),f(md.lim,1),OKC(w<=md.lim,'OK','Non')];});
+ vv+=`<h3>Tableau 10 · 表 10 Flèche sous charge de service (indicative)</h3>`+tbl(['Élément','Flèche (mm)','Limite (mm)','Résultat'],r10)+`<p class="note">Charges de service = gk + qk ; EI = 0,5·Ec·I (section brute fissurée). Vérification simplifiée : le calcul exact de GB 50010 (§ 7.2) utilise la rigidité B.</p>`;
+ const kq=(gk,qk)=>(gk+P.psiq*qk)/(P.gG*gk+P.gQ*qk),r11=[];
+ const addC=(lab,M,bw,hh,h0,bars,k)=>{const c=bars&&bars.length?crackW(Math.abs(M)*k,bw,hh,h0,bars,P.ftk,P.cs):null;if(c)r11.push([lab,f(c.Mq,1),f(c.ss,1),f(c.rte,4),f(c.psi,3),f(c.deq,1),f(c.w,3),f(P.wlim,2),OKC(c.w<=P.wlim,'OK','Non')]);};
+ b.sections.filter(x=>['1','B'].includes(x.key)).forEach(x=>{const o=pickSel('S'+x.key,chS[x.key]);addC('Poutre secondaire, '+(x.key==='1'?'travée 1':'appui B'),x.M,B.b,B.h,b.h0,o&&o.bars,kq(b.gk,b.qk));});
+ m.sections.filter(x=>['M1','B','M2'].includes(x.key)).forEach(x=>{const o=pickSel('M'+x.key,x.ch);addC('Poutre principale, '+({M1:'travée 1',B:'appui B',M2:'travée 2'})[x.key],x.M,P.bm,P.hm,x.h0,o&&o.bars,kq(m.Gk,m.Qk));});
+ vv+=`<h3>Tableau 11 · 表 11 Ouverture de fissure (GB 50010 § 7.1.2, simplifié)</h3>`+tbl(['Section','Mq (kN·m)','σsq (N/mm²)','ρte','ψ','deq (mm)','wmax (mm)','Limite (mm)','Résultat'],r11)+`<p class="note">Mq = M × (gk + ψq·qk)/(γG·gk + γQ·qk) ; σsq = Mq/(0,87·h0·As) ; ρte = As/(0,5·b·h) ≥ 0,01 ; ψ = 1,1 − 0,65·ftk/(ρte·σsq) ; wmax = 1,9·ψ·σsq/Es·(1,9·cs + 0,08·deq/ρte). Section en T : b = largeur de l'âme.</p></div>`;
+ pan.verif=vv;
+
  // ---------- summary ----------
  const L0=[];
  L0.push(['Dalle',s.sections.filter(x=>x.band==='edge'||['2,3','C'].includes(x.key)).filter((x,i,a)=>true).map(x=>x.key+(x.band==='mid'?' (bande centrale)':'')+': Ø'+x.bars.d+'@'+x.bars.s).join(' · ')]);
  L0.push(['Poutre secondaire',b.sections.map(x=>{const o=pickSel('S'+x.key,chS[x.key]);return x.key+': '+(o?barLabel(o.bars):'—')}).join(' · ')+(b.stirrup?' · étriers Ø'+b.stirrup.d+'@'+b.stirrup.s:'')]);
  L0.push(['Poutre principale',m.sections.map(x=>{const o=pickSel('M'+x.key,x.ch);return ({M1:'Travée 1',B:'Appui B',M2:'Travée 2 bas',M2n:'Travée 2 haut'})[x.key]+': '+(o?barLabel(o.bars):'—')}).join(' · ')+' · étriers '+m.shear.map(x=>x.st?'Ø'+x.st.d+'@'+x.st.s:'—').join(' / ')+' · suspentes '+(m.hanger.pick?barLabel(m.hanger.pick.bars):'—')]);
- REP.push('== Synthèse =='); L0.forEach(r=>REP.push(r[0]+' : '+r[1]));
+ REP.push('== '+TR('Synthèse')+' =='); L0.forEach(r=>REP.push(TR(r[0]+' : '+r[1])));
  const allok=[s.shear.ok,...b.sections.map(x=>x.s.xi<=0.35),...b.shear.map(x=>x.ok),...m.shear.map(x=>x.ok),...m.sections.map(x=>x.s.xi<=0.518)].every(Boolean);
  pan.synthese=`<div class="card"><h2>Synthèse</h2>${tbl(['Élément','Armatures retenues'],L0.map(r=>[r[0],r[1]])).replace(/<td class="l">/g,'<td class="l">')}<p>${allok?'<span class="ok" style="padding:3px 10px;border-radius:5px">Toutes les vérifications principales sont satisfaites.</span>':'<span class="ko" style="padding:3px 10px;border-radius:5px">Au moins une vérification n\'est pas satisfaite : regarde les cases rouges dans les tableaux.</span>'}</p>
   <p><button class="act" id="cp">Copier tous les tableaux (texte)</button> <span id="cpm" class="note"></span></p><pre id="rep"></pre></div>`;
- $('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}">${t[1]}</button>`).join('');
- $('out').innerHTML=TABS.map(t=>`<div class="pane${TAB===t[0]?' on':''}" id="p_${t[0]}">${pan[t[0]]}</div>`).join('');
+ $('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}">${TR(t[1])}</button>`).join('');
+ $('out').innerHTML=TABS.map(t=>`<div class="pane${TAB===t[0]?' on':''}" id="p_${t[0]}">${TR(pan[t[0]])}</div>`).join('');
  $('rep').textContent=REP.join('\n');
  bind3();
  document.querySelectorAll('select[data-sel]').forEach(e=>e.addEventListener('change',()=>{SEL[e.dataset.sel]=e.value;run();}));
  document.querySelectorAll('nav button').forEach(e=>e.addEventListener('click',()=>{TAB=e.dataset.t;history.replaceState(null,'','#'+TAB);run();}));
- $('cp').addEventListener('click',()=>{try{navigator.clipboard.writeText(REP.join('\n')).then(()=>{$('cpm').textContent='Copié.'},()=>{$('cpm').textContent='Copie refusée : sélectionne le texte ci-dessous.'})}catch(e){$('cpm').textContent='Copie refusée : sélectionne le texte ci-dessous.'}});
+ $('cp').addEventListener('click',()=>{try{navigator.clipboard.writeText(REP.join('\n')).then(()=>{$('cpm').textContent=TR('Copié.')},()=>{$('cpm').textContent=TR('Copie refusée : sélectionne le texte ci-dessous.')})}catch(e){$('cpm').textContent=TR('Copie refusée : sélectionne le texte ci-dessous.')}});
 }
+function trStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;document.title=TR('Calculateur de plancher nervuré (GB 50010)');
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('header,aside,footer')&&!n.parentNode.closest('#lg button[data-l]')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ for(let n;n=w.nextNode();){if(n.__o===undefined)n.__o=n.nodeValue;n.nodeValue=TR(n.__o);}
+ document.querySelectorAll('#lg button[data-l]').forEach(e=>e.classList.toggle('on',e.dataset.l===LANG));}
+document.querySelectorAll('#lg button[data-l]').forEach(e=>e.addEventListener('click',()=>{LANG=e.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}trStatic();run();}));
+$('pr').addEventListener('click',()=>{try{window.print()}catch(e){}});
+trStatic();
+$('tg').addEventListener('click',()=>document.querySelector('aside').classList.toggle('closed'));if(innerWidth<=900)document.querySelector('aside').classList.add('closed');
 document.querySelectorAll('aside input').forEach(e=>e.addEventListener('input',run));
 addEventListener('hashchange',()=>{TAB=(location.hash||'#plan').slice(1);run();});
 run();
