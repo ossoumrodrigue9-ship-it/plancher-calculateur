@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculateur de plancher nervuré (GB 50010)</title>
+<meta name="claude:search" content="Calculateur complet de plancher en béton armé à poutres et dalle à une direction, selon la norme chinoise GB 50010. On saisit portées, charges et matériaux ; la page recalcule dalle, poutre secondaire et poutre principale, sept tableaux de résultats, armatures proposées et figures (plan, diagrammes de moments et d'efforts tranchants, enveloppes, coupes) et une vue 3D interactive où l'on augmente la charge pour voir moments, efforts tranchants, flèche et zones tendues. Outil pédagogique en bleu et rouge.">
+<style>
+:root{--navy:#1F4E79;--red:#B3282D;--bg:#F3F6FA;--line:#D5DEE9;--ink:#1F2937}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);background:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--navy);color:#fff;padding:18px 28px;border-bottom:4px solid var(--red)}
+header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{display:grid;grid-template-columns:300px 1fr;gap:22px;max-width:1280px;margin:0 auto;padding:20px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;color:var(--navy);margin:0 0 10px;border-bottom:2px solid var(--red);padding-bottom:4px}
+h3{font-size:14px;color:var(--navy);margin:12px 0 4px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+input[type=number]{width:84px;padding:4px 6px;border:1px solid #9fb1c6;border-radius:5px;background:#FFF8DC;color:#0000CC;font-weight:600;text-align:right}
+select{max-width:170px;padding:3px;border:1px solid #9fb1c6;border-radius:5px;background:#E2EFDA;font-weight:600;color:#1F2937}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0 10px;background:#fff}
+th{background:#DCE6F1;color:var(--navy);padding:5px 7px;border:1px solid var(--line)}
+td{padding:4px 7px;border:1px solid var(--line);text-align:center}
+td.l{text-align:left}.ok{background:#C6EFCE;color:#006100;font-weight:700}.ko{background:#F8CBAD;color:#C00000;font-weight:700}.res{background:#E2EFDA;font-weight:600}
+.note{font-size:12.5px;color:#4b5b70;margin:2px 0 8px}.key{font-weight:700}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}.fr i{font-style:normal;color:var(--navy);border-bottom:1px solid #1F2937;padding:0 6px}.fr b{font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;position:sticky;top:0;background:#fff;padding:6px 0;z-index:5}
+nav button{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:7px 14px;border-radius:8px;font:600 13.5px system-ui;cursor:pointer}
+nav button.on{background:var(--navy);color:#fff;border-bottom:3px solid var(--red)}
+.pane{display:none}.pane.on{display:block}
+.fig{margin:8px 0 14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}.fig figcaption{font-size:12.5px;color:#4b5b70;text-align:center;margin-top:4px}
+.secs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}
+button.act{border:0;background:var(--red);color:#fff;padding:8px 16px;border-radius:8px;font:600 13.5px system-ui;cursor:pointer}
+button.act2{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:7px 12px;border-radius:8px;font:600 13px system-ui;cursor:pointer}.ctl3{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0}.ctl3 label{display:flex;align-items:center;gap:6px;margin:0}.ctl3 .grow{flex:1;min-width:220px}.ctl3 input[type=range]{flex:1}
+pre{background:#fff;border:1px solid var(--line);padding:10px;white-space:pre-wrap;font-size:12px;max-height:340px;overflow:auto}
+footer{max-width:1280px;margin:0 auto;padding:0 24px 28px;font-size:12.5px;color:#4b5b70}
+</style></head><body>
+<header><h1>Plancher nervuré à une direction : calculateur complet</h1>
+<p>Dalle, poutre secondaire et poutre principale · GB 50010-2010 · mêmes conventions et arrondis que la note de calcul (devoir 1.3) · 单向板肋梁楼盖</p></header>
+<main>
+<aside>
+<div class="card"><h2>Trame et poteaux (mm)</h2>
+<label>Entraxe des axes 1–6 (Ls)<input id="Ls" type="number" value="7500"></label>
+<label>Entraxe des axes A–D (portée KL-1)<input id="lm" type="number" value="8100"></label>
+<label>Poteaux (côté)<input id="col" type="number" value="400"></label></div>
+<div class="card"><h2>Dalle et poutre secondaire (mm)</h2>
+<label>Entraxe des poutres secondaires<input id="spacing" type="number" value="2700"></label>
+<label>Épaisseur de la dalle h<input id="h" type="number" value="100"></label>
+<label>Poutre secondaire : largeur b<input id="b" type="number" value="250"></label>
+<label>Poutre secondaire : hauteur h<input id="hb" type="number" value="600"></label>
+<label>Portée de calcul l0 = ln<input id="ln" type="number" value="7200"></label></div>
+<div class="card"><h2>Poutre principale (mm)</h2>
+<label>Largeur b<input id="bm" type="number" value="300"></label>
+<label>Hauteur h<input id="hm" type="number" value="800"></label>
+<label>Enrobage→h0 en travée (h − …)<input id="cA" type="number" value="40"></label>
+<label>Enrobage→h0 en appui B, 2 lits (h − …)<input id="cB" type="number" value="90"></label></div>
+<div class="card"><h2>Charges (kN/m²)</h2>
+<label>Revêtement (terrazzo)<input id="finish" type="number" step="0.01" value="0.6"></label>
+<label>Enduit sous dalle (17×0,015)<input id="plaster" type="number" step="0.001" value="0.255"></label>
+<label>Charge d'exploitation qk<input id="qk" type="number" step="0.1" value="10"></label>
+<label>γG<input id="gG" type="number" step="0.05" value="1.3"></label>
+<label>γQ<input id="gQ" type="number" step="0.05" value="1.3"></label></div>
+<div class="card"><h2>Matériaux (N/mm²)</h2>
+<label>fc (béton C40)<input id="fc" type="number" step="0.1" value="19.1"></label>
+<label>ft (béton C40)<input id="ft" type="number" step="0.01" value="1.71"></label>
+<label>fy (HRB400)<input id="fy" type="number" value="360"></label>
+<label>fyv (étriers)<input id="fyv" type="number" value="270"></label>
+<label><span>Réduction 20 % (bande centrale de dalle)</span><input id="reduce" type="checkbox" checked></label></div>
+</aside>
+<section>
+<nav id="nav"></nav>
+<div id="out"></div>
+</section>
+</main>
+<footer>Outil pédagogique : ne remplace pas la vérification par un ingénieur. Hauteurs utiles : dalle h − 20 mm, poutre secondaire h − 40 mm, poutre principale h − 40 mm en travée et h − 90 mm en appui B. Les armatures proposées reprennent celles du devoir tant qu'elles suffisent ; sinon le logiciel en propose d'autres, et la liste déroulante permet de choisir. Non traités : tableau 8 (arrêts de barres), plan de ferraillage détaillé et matériau (图 10, 11).</footer>
+<script>
+const r=(x,n)=>Math.round(x*Math.pow(10,n))/Math.pow(10,n);
+function sec(M,b,h0,fc,fy,nd,asd){ // alpha_s displayed rounded; xi from exact alpha_s, rounded; As from the displayed xi (as in the report)
+  const ex=Math.abs(M)*1e6/(fc*b*h0*h0), xi=r(1-Math.sqrt(1-2*ex),nd), As=r(fc*b*h0*xi/fy,2);
+  return {as:r(ex,asd||(nd===3?3:4)),xi:xi,As:As,ok:xi<=0.518};
+}
+function slab(p){
+  const l=p.spacing-p.bw, g=p.finish+p.plaster+25*p.h/1000, gk=g, q=r(p.gG*gk+p.gQ*p.qk,4);
+  const ft=p.ft, fc=p.fc, fy=p.fy, h0=p.h-20;
+  const ql2=q*Math.pow(l/1000,2);
+  const M={A:-ql2/16,'1':ql2/14,B:-ql2/11,'2,3':ql2/16,C:-ql2/14};
+  const Asmin=Math.max(0.002,0.45*ft/fy)*1000*p.h;
+  const out={l:l,q:q,ql2:ql2,h0:h0,Asmin:Asmin,sections:[]};
+  for(const key of Object.keys(M)){
+    for(const band of ['edge','mid']){
+      const red=(band==='mid'&&p.reduce&&(key==='2,3'||key==='C'||key==='B'&&false))?0.8:1;
+      const s=sec(M[key]*red,1000,h0,fc,fy,3); let As=s.As; let gov=false;
+      if(As<Asmin){As=Asmin;gov=true}
+      out.sections.push({key:key,band:band,M:M[key]*red,s:s,As:As,min:gov,bars:pick(As)});
+    }
+  }
+  const Vc=0.7*1.0*ft*1000*h0/1000, VBL=0.6*q*l/1000;
+  out.shear={Vlim:Vc,Vmax:VBL,ok:VBL<=Vc};
+  return out;
+}
+function pick(As){ let best=null;
+  for(const d of [8,10,12]) for(const s of [200,180,150]){ const a=Math.PI*d*d/4*1000/s; if(a>=As-1e-9&&(!best||a<best.a-1e-9)) best={d:d,s:s,a:r(a,2)}; }
+  return best; }
+function sbeam(p){ // secondary beam, ln=l0=p.ln, equal spans
+  const S=p.spacing/1000, hb=p.h/1000;
+  const g=p.finish*S+p.slabG*S+25*p.b/1000*(hb-p.hs/1000)+17*0.015*(hb-p.hs/1000)*2;
+  const gs=p.finish+p.plaster+25*p.hs/1000; // slab dead per m2
+  const gk=gs*S+25*(p.b/1000)*(hb-p.hs/1000)+17*0.015*(hb-p.hs/1000)*2, qk=p.qk*S;
+  const q=r(p.gG*gk+p.gQ*qk,2), l=p.ln/1000, ql2=q*l*l, h0=p.h-40;
+  const M={A:-ql2/24,'1':ql2/14,B:-ql2/11,'2,3':ql2/16,C:-ql2/14};
+  const bf=Math.min(p.ln/3,p.b+(p.spacing-p.b)); const out={q:q,gk:gk,qk:qk,l:l,h0:h0,bf:bf,sections:[]};
+  const t1=p.fc*bf*p.hs*(h0-p.hs/2)/1e6; out.tclass=t1;
+  for(const key of Object.keys(M)){
+    const sag=M[key]>0, b=sag?bf:p.b; const s=sec(M[key],b,h0,p.fc,p.fy,4);
+    out.sections.push({key:key,M:M[key],b:b,s:s,As:s.As,T:sag&&t1>=M[key]});
+  }
+  out.Asmin=Math.max(0.002,0.45*p.ft/p.fy)*p.b*p.h;
+  // shear
+  const co={AR:0.45,BL:0.60,BR:0.55,CL:0.55,CR:0.55}; const V={};
+  const Vc0=0.7*p.ft*p.b*h0/1000, Vmax=0.25*1.0*p.fc*p.b*h0/1000;
+  const rmin=0.24*p.ft/p.fyv, minAsvs=rmin*p.b; out.rmin=rmin; out.Vc0=Vc0; out.Vmax=Vmax; out.minAsvs=minAsvs; out.shear=[];
+  let need=minAsvs;
+  for(const k of Object.keys(co)){ const v=co[k]*q*l; const asvs=v>Vc0?(v-Vc0)*1000/(p.fyv*h0):0; out.shear.push({key:k,V:v,asvs:asvs,ok:v<=Vmax}); need=Math.max(need,asvs); }
+  let best=null;
+  for(const d of [6,8]) for(const s of [100,150,200,250]){ const a=2*Math.PI*d*d/4/s; if(a>=need-1e-9&&(!best||a<best.a-1e-9)) best={d:d,s:s,a:r(a,3),Asv:r(2*Math.PI*d*d/4,2),rho:r(2*Math.PI*d*d/4/(p.b*s),5)}; }
+  out.stirrup=best; out.need=need; return out;
+}
+
+// ---- bar choices (longitudinal) ----
+const AREA=d=>Math.PI*d*d/4;
+function rowCap(b,d){const av=b-70;let n=0;while((n+1)*d+n*Math.max(25,d)<=av)n++;return Math.max(n,1);}
+function barOptions(As,b,diams){ // candidate arrangements: n x d or n1 x d1 + n2 x d2 (d1>d2), at most 2 rows
+  const out=[];
+  for(const d of diams){const cap=2*rowCap(b,d);for(let n=2;n<=cap;n++){const a=n*AREA(d);if(a>=As-1e-9)out.push({bars:[[n,d]],a:a,n:n});}}
+  for(const d1 of diams)for(const d2 of diams){if(d1<=d2)continue;const cap=2*rowCap(b,d1);
+    for(let n1=2;n1<=4;n1++)for(let n2=2;n2<=4;n2++){if(n1+n2>cap)continue;const a=n1*AREA(d1)+n2*AREA(d2);if(a>=As-1e-9)out.push({bars:[[n1,d1],[n2,d2]],a:a,n:n1+n2});}}
+  out.sort((x,y)=>x.a-y.a||x.n-y.n);
+  const seen={};return out.filter(o=>{const k=barLabel(o.bars);if(seen[k])return false;seen[k]=1;return true}).slice(0,14);
+}
+function barLabel(bars){return bars.map(x=>x[0]+'Ø'+x[1]).join(' + ');}
+function barArea(bars){return bars.reduce((s,x)=>s+x[0]*AREA(x[1]),0);}
+function chooseBars(As,b,diams,preset){
+  const opts=barOptions(As,b,diams);
+  if(preset){const pa=barArea(preset);if(pa>=As-1e-9&&pa<=1.5*As+1e-9){const pl=barLabel(preset);const rest=opts.filter(o=>barLabel(o.bars)!==pl);
+    return {pick:{bars:preset,a:pa,n:preset.reduce((s,x)=>s+x[0],0)},opts:[{bars:preset,a:pa}].concat(rest)};}}
+  return {pick:opts[0]||null,opts:opts};
+}
+function chooseStirrup(need,b,ds,ss){let best=null;
+  for(const d of ds)for(const s of ss){const a=2*AREA(d)/s;if(a>=need-1e-9&&(!best||a<best.a-1e-9)) best={d:d,s:s,a:r(a,3),Asv:r(2*AREA(d),2),rho:r(2*AREA(d)/(b*s),5)};}
+  return best;}
+// ---- three-span continuous main beam ----
+const E1={G:{M:[0.244,-0.267,0.067],V:[0.733,-1.267,1.000]},Q13:{M:[0.289,-0.133,-0.133],V:[0.866,-1.134,0]},Q2:{M:[-0.044,-0.133,0.200]},Q12:{M:[0.229,-0.311,0.170],MC:-0.089,V:[0.689,-1.311,1.222]}};
+function mbeam(p,sb){
+  const Ls=p.Ls/1000,S=p.spacing/1000,bm=p.bm/1000,hm=p.hm/1000,hs=p.hs/1000,l0=p.lm/1000;
+  const Gsec=sb.gk*Ls, Gself=25*bm*(hm-hs)*S, Gpl=17*0.015*(hm-hs)*S*2, Gk=Gsec+Gself+Gpl, Qk=p.qk*Ls*S;
+  const G=p.gG*Gk, Q=p.gQ*Qk, Gl=G*l0, Ql=Q*l0;
+  const o={Gsec:Gsec,Gself:Gself,Gpl:Gpl,Gk:Gk,Qk:Qk,G:G,Q:Q,Gl:Gl,Ql:Ql,l0:l0};
+  // Table 4
+  const row=(key,k,F)=>k.map(c=>c*F);
+  const t4=[{n:'①',k:E1.G.M,v:row('G',E1.G.M,Gl)},{n:'②',k:E1.Q13.M,v:row('Q',E1.Q13.M,Ql)},{n:'③',k:E1.Q2.M,v:row('Q',E1.Q2.M,Ql)},{n:'④',k:E1.Q12.M,v:row('Q',E1.Q12.M,Ql),kC:E1.Q12.MC,vC:E1.Q12.MC*Ql}];
+  const comb=[[1],[2],[3]]; // Q cases added to G
+  const cm=(i)=>[1,2,3].map(c=>({lab:'①+'+t4[c].n,v:t4[0].v[i]+t4[c].v[i]}));
+  const m1=cm(0),mB=cm(1),m2=cm(2);
+  const ext=(a,f)=>a.reduce((b,x)=>f(x.v,b.v)?x:b);
+  o.t4=t4; o.mmin={M1:ext(m1,(x,y)=>x<y),B:ext(mB,(x,y)=>x<y),M2:ext(m2,(x,y)=>x<y)};
+  o.mmax={M1:ext(m1,(x,y)=>x>y),B:ext(mB,(x,y)=>x>y),M2:ext(m2,(x,y)=>x>y)};
+  o.mBC=t4[0].v[1]+t4[3].vC; o.mBCk=t4[3].kC;
+  // Table 5 (rows ①, ②=Q on 1,3, ③=Q on 1,2)
+  const t5=[{n:'①',k:E1.G.V,v:E1.G.V.map(c=>c*G)},{n:'②',k:E1.Q13.V,v:E1.Q13.V.map(c=>c*Q)},{n:'③',k:E1.Q12.V,v:E1.Q12.V.map(c=>c*Q)}];
+  o.t5=t5; o.vmin=[],o.vmax=[];
+  for(let i=0;i<3;i++){const c=[1,2].map(j=>({lab:'①+'+t5[j].n,v:t5[0].v[i]+t5[j].v[i]}));
+    o.vmin.push(c.reduce((a,b)=>Math.abs(b.v)<Math.abs(a.v)?b:a)); o.vmax.push(c.reduce((a,b)=>Math.abs(b.v)>Math.abs(a.v)?b:a));}
+  // Table 6
+  const V0=G+Q, MBe=Math.abs(o.mmin.B.v)-V0*(p.col/1000)/2;
+  const bf=Math.min(p.lm/3,p.bm+(p.Ls-p.bm)), h0a=p.hm-p.cA, h0b=p.hm-p.cB;
+  const t1=p.fc*bf*p.hs*(h0a-p.hs/2)/1e6;
+  const Asmin=Math.max(0.002,0.45*p.ft/p.fy)*p.bm*p.hm;
+  o.V0=V0;o.MBe=MBe;o.bf=bf;o.h0a=h0a;o.h0b=h0b;o.tclass=t1;o.Asmin=Asmin;
+  const defs=[{key:'M1',lab:'边跨跨中 Edge span',M:o.mmax.M1.v,b:bf,h0:h0a,pre:[[6,28]]},
+   {key:'B',lab:'支座 B Support B',M:-MBe,b:p.bm,h0:h0b,pre:[[4,28],[4,25]]},
+   {key:'M2',lab:'中间跨跨中 Middle span',M:o.mmax.M2.v,b:bf,h0:h0a,pre:[[4,25]]}];
+  if(o.mmin.M2.v<0) defs.push({key:'M2n',lab:'中间跨(−) Middle span (−)',M:o.mmin.M2.v,b:p.bm,h0:h0a,pre:[[2,25]]});
+  o.sections=defs.map(d=>{const s=sec(d.M,d.b,d.h0,p.fc,p.fy,4,3);const As=Math.max(s.As,0);
+    const ch=chooseBars(Math.max(As,Asmin),p.bm,[20,22,25,28,32],d.pre);
+    return Object.assign({},d,{s:s,As:As,ch:ch,okmin:As>=Asmin});});
+  // Table 7
+  const cs=[{lab:'边支座 A',V:o.vmax[0].v,h0:h0a},{lab:'B 支座(左)',V:o.vmax[1].v,h0:h0b},{lab:'B 支座(右)',V:o.vmax[2].v,h0:h0b}];
+  const rmin=0.24*p.ft/p.fyv; o.rmin=rmin;
+  o.shear=cs.map(c=>{const V=Math.abs(c.V),lim=0.25*1.0*p.fc*p.bm*c.h0/1000,Vc=0.7*p.ft*p.bm*c.h0/1000;
+    const asvs=V>Vc?(r(V,2)-r(Vc,2))*1000/(p.fyv*c.h0):0, need=Math.max(asvs,rmin*p.bm);
+    const st=chooseStirrup(need,p.bm,[8,10],[100,125,150,200,250])||chooseStirrup(need,p.bm,[8,10,12,14],[100,125,150,200,250]);
+    const Vcs=st?Vc+p.fyv*st.a*c.h0/1000:0;
+    return {lab:c.lab,V:V,h0:c.h0,lim:lim,Vc:Vc,asvs:asvs,need:need,st:st,Vcs:Vcs,ok:V<=lim&&st&&Vcs>=V};});
+  // hanger
+  const F=p.gG*Gsec+Q; const Asb=F*1000/(2*p.fy*Math.SQRT1_2);
+  const hc=chooseBars(Asb,1e9,[],null); // placeholder, replaced below
+  let hp=null;for(const d of [20,22,25,28]){const a=2*AREA(d);if(a>=Asb&&(!hp||a<hp.a)) hp={bars:[[2,d]],a:a};}
+  const preset=[[2,25]];const ha=barArea(preset);
+  o.hanger={F:F,Asb:Asb,pick:(ha>=Asb&&ha<=1.6*Asb)?{bars:preset,a:ha}:hp};
+  return o;
+}
+// ---- continuous beam analysis for envelopes (equal spans, 2 loads at thirds) ----
+function mbSolve(P,l){ // P = [P1,P2,P3] each applied as two loads at thirds; returns support moments (hogging negative), kN·m
+  const a=-(2/3)*(P[0]+P[1])*l, c=-(2/3)*(P[1]+P[2])*l; const MB=(4*a-c)/15, MC=(4*c-a)/15; return [0,MB,MC,0];}
+function mbCurves(G,Q,l,N){ N=N||90;
+  const pats=[[0,0,0],[1,0,1],[0,1,0],[1,1,0],[0,1,1]], X=[],Mx=[],Mn=[],Vx=[],Vn=[];
+  for(let i=0;i<3;i++)for(let j=0;j<=N;j++){const x=j/N*l;X.push(i*l+x);
+    let mx=-1e18,mn=1e18,vx=-1e18,vn=1e18;
+    for(const f of pats){const P=f.map(k=>G+k*Q),M=mbSolve(P,l),ML=M[i],MR=M[i+1],Pi=P[i];
+      const m=Pi*Math.min(x,l/3,l-x)+ML+(MR-ML)*x/l;
+      const jj=Math.min(j,N-1)+ (j===N?0:0), xm=(j===N?N-0.5:(j===0?0.5:j))/N*l; // shear sampled just inside the span
+      const v=Pi*(xm<l/3?1:xm<2*l/3?0:-1)+(MR-ML)/l;
+      mx=Math.max(mx,m);mn=Math.min(mn,m);vx=Math.max(vx,v);vn=Math.min(vn,v);}
+    Mx.push(mx);Mn.push(mn);Vx.push(vx);Vn.push(vn);}
+  return {X:X,Mx:Mx,Mn:Mn,Vx:Vx,Vn:Vn};}
+
+
+const NAVY='#1F4E79',RED='#B3282D',GREY='#6b7a8c',LN='#9aa8ba';
+const fx=(x,d=2)=>Number(x).toFixed(d);
+const T=(x,y,t,o={})=>`<text x="${fx(x,1)}" y="${fx(y,1)}" font-size="${o.fs||11}" text-anchor="${o.a||'middle'}" fill="${o.c||'#1F2937'}" stroke="#fff" stroke-width="3" paint-order="stroke"${o.b?' font-weight="700"':''}>${t}</text>`;
+const L=(x1,y1,x2,y2,c='#1F2937',w=1,d='')=>`<line x1="${fx(x1,1)}" y1="${fx(y1,1)}" x2="${fx(x2,1)}" y2="${fx(y2,1)}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+const svgWrap=(W,H,body,cap)=>`<figure class="fig"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" font-family="system-ui,'Microsoft YaHei',sans-serif">${body}</svg>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+function tri(x,y,s=7){return `<path d="M${fx(x,1)} ${fx(y,1)}l${-s} ${s*1.5}h${2*s}z" fill="#fff" stroke="#1F2937" stroke-width="1.2"/>`;}
+function arrowDown(x,y1,y2,c=RED){return L(x,y1,x,y2,c,1)+`<path d="M${fx(x,1)} ${fx(y2,1)}l-3 -6h6z" fill="${c}"/>`;}
+// ---------- plan ----------
+function planFig(p){
+  const X=5*p.Ls,Y=3*p.lm,W=760,m=56,s=(W-m-96)/X,H=Y*s+2*m+10; let b='';
+  const px=x=>m+x*s,py=y=>m+y*s;
+  for(let i=0;i<=5;i++){b+=L(px(i*p.Ls),m-14,px(i*p.Ls),py(Y)+10,LN,0.8,'6 3 1 3');b+=`<circle cx="${fx(px(i*p.Ls),1)}" cy="${m-26}" r="10" fill="#fff" stroke="${NAVY}"/>`+T(px(i*p.Ls),m-22,i+1,{fs:11,c:NAVY,b:1});}
+  for(let j=0;j<=3;j++){b+=L(m-14,py(j*p.lm),px(X)+10,py(j*p.lm),LN,0.8,'6 3 1 3');b+=`<circle cx="${m-28}" cy="${fx(py(j*p.lm),1)}" r="10" fill="#fff" stroke="${NAVY}"/>`+T(m-28,py(j*p.lm)+4,'ABCD'[j],{fs:11,c:NAVY,b:1});}
+  for(let j=0;j<3;j++)for(let k=1;k*p.spacing<p.lm-1;k++){const y=py(j*p.lm+k*p.spacing);b+=`<rect x="${fx(px(0),1)}" y="${fx(y-Math.max(p.bw*s,2)/2,1)}" width="${fx(X*s,1)}" height="${fx(Math.max(p.bw*s,2),1)}" fill="${RED}" opacity=".55"/>`;}
+  for(let i=0;i<=5;i++){const w=Math.max(p.bm*s,3);b+=`<rect x="${fx(px(i*p.Ls)-w/2,1)}" y="${fx(py(0),1)}" width="${fx(w,1)}" height="${fx(Y*s,1)}" fill="${NAVY}" opacity=".75"/>`;}
+  for(let i=0;i<=5;i++)for(let j=0;j<=3;j++){const c=Math.max(p.col*s,7);b+=`<rect x="${fx(px(i*p.Ls)-c/2,1)}" y="${fx(py(j*p.lm)-c/2,1)}" width="${fx(c,1)}" height="${fx(c,1)}" fill="#1F2937"/>`;}
+  b+=T(px(0.5*p.Ls),py(0)-4,'',{});
+  b+=T(px(p.Ls)+5,py(p.lm*0.5),'KL-1',{a:'start',fs:11,c:NAVY,b:1});
+  b+=T(px(2.5*p.Ls),py(p.spacing)-6,'L-1',{fs:11,c:RED,b:1});
+  b+=T(px(2.5*p.Ls),py(Y)+28,`5 × ${p.Ls} mm`,{fs:11,c:GREY})+T(px(X)+20,py(Y*0.5),`3 × ${p.lm}`,{fs:11,c:GREY,a:'start'});
+  return svgWrap(W,H+20,b,`Plan de structure : poutres principales KL-1 (bleu), poutres secondaires L-1 (rouge), poteaux ${p.col}×${p.col} (noir), dalle h = ${p.h} mm. 图 1 结构布置图`);
+}
+// ---------- continuous beam with diagrams (slab / secondary beam) ----------
+function contFig(o){ // o:{n,q,qlab,llab,Ms,Mm,Vv,unitM,unitV,sup,title}
+  const W=760,ml=50,mr=30,sx=(W-ml-mr)/o.n,x=i=>ml+i*sx; let b='',y=0;
+  // sketch
+  const yb=62; b+=L(x(0),yb,x(o.n),yb,'#1F2937',3);
+  for(let i=0;i<=o.n;i++){b+=tri(x(i),yb+1.5,6);}
+  for(let k=0;k<=o.n*8;k++){b+=arrowDown(x(0)+k*sx/8,26,yb-3);} b+=L(x(0),26,x(o.n),26,RED,1);
+  b+=T(x(o.n/2),16,o.qlab,{c:RED,b:1,fs:12});
+  for(let i=0;i<o.n;i++)b+=T(x(i+.5),yb+30,o.llab,{fs:10.5,c:GREY});
+  for(let i=0;i<=o.n;i++)b+=T(x(i),yb+46,o.sup[i],{fs:11,c:NAVY,b:1});
+  const off1=118; // M panel baseline
+  const ymid=off1+86, mx=Math.max(...o.Ms.map(Math.abs),...o.Mm.map(Math.abs)), sc=62/mx;
+  b+=T(ml-40,off1+10,'M',{fs:13,b:1,a:'start'})+T(W-mr,off1+10,o.unitM,{a:'end',c:GREY,fs:10});
+  for(let i=0;i<=o.n;i++)b+=L(x(i),off1+14,x(i),off1+170,LN,.7,'5 3 1 3');
+  b+=L(x(0),ymid,x(o.n),ymid,'#1F2937',1.2);
+  for(let i=0;i<o.n;i++){const pts=[];for(let j=0;j<=40;j++){const t=j/40,ma=o.Ms[i],mb=o.Ms[i+1],mm=o.Mm[i];
+      const m=ma+(mb-ma)*t+4*(mm-(ma+mb)/2)*t*(1-t);pts.push([x(i)+t*sx,ymid-m*sc]);}
+    b+=`<path d="M${x(i)} ${ymid} ${pts.map(q=>'L'+fx(q[0],1)+' '+fx(q[1],1)).join(' ')} L${x(i+1)} ${ymid}z" fill="#DCE6F1" stroke="none"/><polyline points="${pts.map(q=>fx(q[0],1)+','+fx(q[1],1)).join(' ')}" fill="none" stroke="#1F2937" stroke-width="1.6"/>`;
+    b+=T(x(i+.5),ymid-o.Mm[i]*sc+14,fx(o.Mm[i]),{fs:10.5,b:1});}
+  for(let k=0;k<=o.n;k++)b+=T(x(k),ymid-o.Ms[k]*sc-6,fx(o.Ms[k]),{fs:10.5,b:1,c:NAVY});
+  b+=T(x(o.n/2),off1+192,'(c) 弯矩图 Diagramme des moments fléchissants',{b:1,fs:11.5});
+  const off2=off1+215,ym2=off2+70,vm=Math.max(...o.Vv.flat().map(Math.abs)),sv=48/vm;
+  b+=T(ml-40,off2+10,'V',{fs:13,b:1,a:'start'})+T(W-mr,off2+10,o.unitV,{a:'end',c:GREY,fs:10});
+  for(let i=0;i<=o.n;i++)b+=L(x(i),off2+14,x(i),off2+132,LN,.7,'5 3 1 3');
+  b+=L(x(0),ym2,x(o.n),ym2,'#1F2937',1.2);
+  o.Vv.forEach(([vl,vr],i)=>{const pts=[[x(i),ym2],[x(i),ym2-vl*sv],[x(i+1),ym2-vr*sv],[x(i+1),ym2]];
+    b+=`<polygon points="${pts.map(q=>fx(q[0],1)+','+fx(q[1],1)).join(' ')}" fill="#F4DADB" stroke="#1F2937" stroke-width="1.6"/>`;
+    b+=T(x(i)+3,ym2-vl*sv-5,fx(vl),{a:'start',fs:10.5,b:1,c:RED})+T(x(i+1)-3,ym2-vr*sv+13,fx(vr),{a:'end',fs:10.5,b:1,c:RED});});
+  b+=T(x(o.n/2),off2+150,'(d) 剪力图 Diagramme des efforts tranchants',{b:1,fs:11.5});
+  return svgWrap(W,off2+160,b,o.title);
+}
+// ---------- main beam ----------
+function mainFig(m,cv,p){
+  const W=760,ml=60,mr=40,sx=(W-ml-mr)/(3*m.l0),x=v=>ml+v*sx,l=m.l0; let b='';
+  const yb=70; b+=L(x(0),yb,x(3*l),yb,'#1F2937',3);
+  for(let i=0;i<=3;i++)b+=tri(x(i*l),yb+1.5,6)+T(x(i*l),yb+46,'ABCD'[i],{fs:11,c:NAVY,b:1});
+  for(let i=0;i<3;i++)for(const k of [1/3,2/3]){const xx=x((i+k)*l);b+=arrowDown(xx,28,yb-3)+T(xx,20,'G+Q',{fs:10,c:RED,b:1});}
+  for(let i=0;i<3;i++)b+=L(x(i*l+l/3),yb+22,x(i*l+2*l/3),yb+22,GREY,.8)+T(x(i*l+l/2),yb+34,`l0/3 = ${fx(l*1000/3,0)}`,{fs:9.5,c:GREY})+T(x(i*l+l/2),yb-8,'',{});
+  for(let i=0;i<3;i++)b+=T(x(i*l+l/2),yb+60,`l0 = ${fx(l*1000,0)}`,{fs:10.5,c:GREY});
+  b+=T(W-mr,12,`G = ${fx(m.G)} kN, Q = ${fx(m.Q)} kN`,{a:'end',c:RED,b:1,fs:11});
+  const off1=130,ymid=off1+88,mmax=Math.max(...cv.Mx.map(Math.abs),...cv.Mn.map(Math.abs)),sc=64/mmax;
+  b+=T(ml-50,off1+8,'M (kN·m)',{a:'start',b:1,fs:12});
+  for(let i=0;i<=3;i++)b+=L(x(i*l),off1+14,x(i*l),off1+172,LN,.7,'5 3 1 3');
+  const X=cv.X, poly=a=>X.map((v,i)=>fx(x(v),1)+','+fx(ymid-a[i]*sc,1)).join(' ');
+  b+=`<polygon points="${poly(cv.Mx)} ${X.slice().reverse().map((v,i)=>fx(x(v),1)+','+fx(ymid-cv.Mn[X.length-1-i]*sc,1)).join(' ')}" fill="#DCE6F1" opacity=".9"/>`;
+  b+=L(x(0),ymid,x(3*l),ymid,'#1F2937',1.2)+`<polyline points="${poly(cv.Mx)}" fill="none" stroke="${NAVY}" stroke-width="1.8"/><polyline points="${poly(cv.Mn)}" fill="none" stroke="${RED}" stroke-width="1.8"/>`;
+  const idx=(arr,a,b2,f)=>{let k=a;for(let i=a;i<=b2;i++)if(f(arr[i],arr[k]))k=i;return k;};
+  const N=90, lab=(i,v,col,dy)=>T(x(X[i]),ymid-(v)*sc+dy,fx(v),{fs:10.5,b:1,c:col});
+  const k1=idx(cv.Mx,0,N,(a,c)=>a>c),k2=idx(cv.Mx,N+1,2*N+1,(a,c)=>a>c),k1n=idx(cv.Mn,10,N-10,(a,c)=>a<c),k2n=idx(cv.Mn,N+11,2*N-9,(a,c)=>a<c);
+  b+=T(x(X[k1]),ymid-m.mmax.M1.v*sc+16,fx(m.mmax.M1.v),{fs:10.5,b:1,c:NAVY});
+  b+=T(x(X[k2]),ymid-m.mmax.M2.v*sc+16,fx(m.mmax.M2.v),{fs:10.5,b:1,c:NAVY});
+  b+=T(x(X[k1n]),ymid-m.mmin.M1.v*sc-6,fx(m.mmin.M1.v),{fs:10.5,b:1,c:RED});
+  b+=T(x(X[k2n]),ymid-m.mmin.M2.v*sc-6,fx(m.mmin.M2.v),{fs:10.5,b:1,c:RED});
+  for(const i of [1,2])b+=T(x(i*l),ymid-m.mmin.B.v*sc-8,fx(m.mmin.B.v),{fs:10.5,b:1,c:RED});
+  b+=T(x(1.5*l),off1+196,'(a) 弯矩包络图 Enveloppe des moments',{b:1,fs:11.5});
+  const off2=off1+215,ym2=off2+72,sv=52/Math.max(...cv.Vx.map(Math.abs),...cv.Vn.map(Math.abs));
+  b+=T(ml-50,off2+8,'V (kN)',{a:'start',b:1,fs:12});
+  for(let i=0;i<=3;i++)b+=L(x(i*l),off2+14,x(i*l),off2+136,LN,.7,'5 3 1 3');
+  const pv=a=>X.map((v,i)=>fx(x(v),1)+','+fx(ym2-a[i]*sv,1)).join(' ');
+  b+=`<polygon points="${pv(cv.Vx)} ${X.slice().reverse().map((v,i)=>fx(x(v),1)+','+fx(ym2-cv.Vn[X.length-1-i]*sv,1)).join(' ')}" fill="#F4DADB" opacity=".9"/>`;
+  b+=L(x(0),ym2,x(3*l),ym2,'#1F2937',1.2)+`<polyline points="${pv(cv.Vx)}" fill="none" stroke="${RED}" stroke-width="1.8"/><polyline points="${pv(cv.Vn)}" fill="none" stroke="${NAVY}" stroke-width="1.8"/>`;
+  const vv=(i,v,dx,dy,a)=>T(x(i*l)+dx,ym2-v*sv+dy,fx(v),{fs:10.5,b:1,c:RED,a:a});
+  b+=vv(0,m.vmax[0].v,4,-5,'start');b+=vv(1,m.vmax[1].v,-4,16,'end');  b+=vv(1,m.vmax[2].v,4,-5,'start');
+  b+=T(x(1.5*l),off2+156,'(b) 剪力包络图 Enveloppe des efforts tranchants (|V| max : A '+fx(m.vmax[0].v)+' · B g. '+fx(Math.abs(m.vmax[1].v))+' · B d. '+fx(m.vmax[2].v)+' kN)',{b:1,fs:11});
+  return svgWrap(W,off2+170,b,'Enveloppes de la poutre principale (3 travées, 2 charges concentrées au tiers). 图 9 主梁内力包络图');
+}
+// ---------- cross-section ----------
+function secFig(o){ // {b,h,bf,hf,bars:[[n,d]],top:boolean,stir,cover,title,As}
+  const W=250,H=300,dw=o.bf?Math.min(o.bf,3.4*o.b):o.b,sc=Math.min(200/dw,230/o.h); const bw=o.b*sc,hh=o.h*sc,cx=W/2,y0=22; let b='';
+  const bfw=dw*sc,hf=(o.hf||0)*sc;
+  const pts=o.bf?[[cx-bfw/2,y0],[cx+bfw/2,y0],[cx+bfw/2,y0+hf],[cx+bw/2,y0+hf],[cx+bw/2,y0+hh],[cx-bw/2,y0+hh],[cx-bw/2,y0+hf],[cx-bfw/2,y0+hf]]:[[cx-bw/2,y0],[cx+bw/2,y0],[cx+bw/2,y0+hh],[cx-bw/2,y0+hh]];
+  b+=`<polygon points="${pts.map(q=>fx(q[0],1)+','+fx(q[1],1)).join(' ')}" fill="#F3F6FA" stroke="${NAVY}" stroke-width="1.6"/>`;
+  const c=(o.cover||25)*sc,sd=(o.stir||8)*sc; const bl=o.top?c:0;
+  b+=`<rect x="${fx(cx-bw/2+c,1)}" y="${fx(y0+c,1)}" width="${fx(bw-2*c,1)}" height="${fx(hh-2*c,1)}" fill="none" stroke="${RED}" stroke-width="1.4"/>`;
+  const list=[];o.bars.forEach(([n,d])=>{for(let i=0;i<n;i++)list.push(d)});
+  const cap=rowCap(o.b,Math.max(...list)); const rows=[list.slice(0,cap),list.slice(cap)];
+  rows.forEach((r,ri)=>{if(!r.length)return;const dmax=Math.max(...r);const yy=o.top?y0+c+sd+ (ri? (Math.max(...rows[0])+Math.max(25,dmax)+dmax/2)*sc : (rows[0][0]/2)*sc):y0+hh-c-sd-(ri?(Math.max(...rows[0])+Math.max(25,dmax)+dmax/2)*sc:(Math.max(...r)/2)*sc);
+    const inner=bw-2*(c+sd),n=r.length;r.forEach((d,i)=>{const xx=n===1?cx:cx-inner/2+d*sc/2+(inner-d*sc)*i/(n-1);b+=`<circle cx="${fx(xx,1)}" cy="${fx(yy,1)}" r="${fx(Math.max(d*sc/2,2.2),1)}" fill="${NAVY}"/>`;});});
+  b+=L(cx-bw/2,y0+hh+14,cx+bw/2,y0+hh+14,GREY,.8)+T(cx,y0+hh+27,'b = '+fx(o.b,0),{fs:10,c:GREY});
+  b+=T(cx+bw/2+6,y0+hh/2,'h = '+fx(o.h,0),{fs:10,c:GREY,a:'start'});
+  if(o.bf)b+=T(cx,y0-6,'bf′ = '+fx(o.bf,0),{fs:10,c:GREY});
+  b+=T(cx,H-4,o.title,{fs:11,b:1,c:NAVY});
+  return `<svg viewBox="0 0 ${W} ${H}" width="230" font-family="system-ui,'Microsoft YaHei',sans-serif">${b}</svg>`;
+}
+
+// ================= 3D viewer (canvas, no external library) =================
+const S3={el:'main',lam:1,amp:1,showM:true,showV:true,showW:true,showU:true,yaw:0.55,pitch:0.30,zoom:1,anim:false,dir:1};
+let MODELS=null;
+function muCap(As,b,h0,fc,fy){const x=fy*As/(fc*b);return fy*As*(h0-x/2)/1e6;}
+function Igross(b,h,bf,hf){ // mm^4, T-section if bf given
+  if(!bf||bf<=b)return b*h*h*h/12;
+  const A1=bf*hf,A2=b*(h-hf),y1=hf/2,y2=hf+(h-hf)/2,yc=(A1*y1+A2*y2)/(A1+A2);
+  return bf*hf*hf*hf/12+A1*Math.pow(y1-yc,2)+b*Math.pow(h-hf,3)/12+A2*Math.pow(y2-yc,2);}
+function deflect(X,M,EI){ // M in kN·m, EI in kN·m²; X with duplicated nodes at supports; returns w (m, down +)
+  const w=new Array(X.length).fill(0);let i=0;
+  while(i<X.length){let j=i;while(j+1<X.length&&X[j+1]>X[j]+1e-9)j++; // span i..j
+    const n=j-i;let s1=[0],s2=[0];
+    for(let k=1;k<=n;k++){const dx=X[i+k]-X[i+k-1];s1.push(s1[k-1]+0.5*dx*(M[i+k]+M[i+k-1])/EI);}
+    for(let k=1;k<=n;k++){const dx=X[i+k]-X[i+k-1];s2.push(s2[k-1]+0.5*dx*(s1[k]+s1[k-1]));}
+    const L=X[j]-X[i];
+    for(let k=0;k<=n;k++){const xx=X[i+k]-X[i];w[i+k]=-(s2[k]-s2[n]*xx/L);}
+    i=j+1;}
+  return w;}
+function limDiv(l){return l<7?200:(l<=9?250:300);}
+function uniModel(o){ const N=40,X=[],M=[],V=[];
+  for(let i=0;i<o.n;i++){const ML=o.Ms[i],MR=o.Ms[i+1],Mm=o.Mm[i],vl=o.Vv[i][0],vr=o.Vv[i][1];
+    for(let j=0;j<=N;j++){const t=j/N;X.push(i*o.l+t*o.l);M.push(ML+(MR-ML)*t+4*(Mm-(ML+MR)/2)*t*(1-t));V.push(vl+(vr-vl)*t);}}
+  const EI=0.5*32500e3*Igross(o.b,o.h,o.bf,o.hf)*1e-12; // kN·m² (cracked: 0.5 Ec I0)
+  return {name:o.name,kind:'u',n:o.n,l:o.l,Ltot:o.n*o.l,b:o.b,h:o.h,bf:o.bf,X:X,Ma:M,Mb:M.map(()=>0),Va:V,Vb:V.map(()=>0),w:deflect(X,M,EI),
+    mu:o.mu,N:N,loads:{type:'u',txt:o.loadtxt,q:o.q},lim:o.l*1000/limDiv(o.l),ref:o.ref||''};}
+function buildModels(c){
+  const {s,b,m,P,B,chS,pickSel}=c, out={};
+  // slab
+  {const k=s.q*Math.pow(s.l/1000,2),q=s.q,l=s.l/1000;const Ms=[-k/16,-k/11,-k/14,-k/14,-k/11,-k/16],Mm=[k/14,k/16,k/16,k/16,k/14];
+   const cc=[[.45,.6],[.55,.55],[.55,.55],[.55,.55],[.6,.45]];const Vv=cc.map(([a,bb])=>[a*q*l,-bb*q*l]);
+   const A=key=>s.sections.find(x=>x.key===key&&x.band==='edge').bars.a, h0=s.h0, mc=a=>muCap(a,1000,h0,P.fc,P.fy);
+   const pos=[mc(A('1')),mc(A('2,3')),mc(A('2,3')),mc(A('2,3')),mc(A('1'))],sk=['A','B','C','C','B','A'],neg=sk.map(x=>mc(A(x)));
+   out.dalle=uniModel({name:'Dalle (bande de 1 m)',n:5,l:l,Ms:Ms,Mm:Mm,Vv:Vv,b:1000,h:P.h,mu:{pos:pos,neg:neg},q:q,loadtxt:'q = '+f(q)+' kN/m'});}
+  // secondary beam
+  {const l=b.l,q=b.q,k=q*l*l,Ms=[-k/24,-k/11,-k/14,-k/14,-k/11,-k/24],Mm=[k/14,k/16,k/16,k/16,k/14];
+   const cc=[[.45,.6],[.55,.55],[.55,.55],[.55,.55],[.6,.45]];const Vv=cc.map(([a,bb])=>[a*q*l,-bb*q*l]);
+   const area=key=>{const o=pickSel('S'+key,chS[key]);return o?o.a:0;};
+   const h0=b.h0,mpos=a=>muCap(a,b.bf,h0,P.fc,P.fy),mneg=a=>muCap(a,B.b,h0,P.fc,P.fy);
+   const pos=[mpos(area('1')),mpos(area('2,3')),mpos(area('2,3')),mpos(area('2,3')),mpos(area('1'))],sk=['A','B','C','C','B','A'],neg=sk.map(x=>mneg(area(x)));
+   out.sec=uniModel({name:'Poutre secondaire L-1',n:5,l:l,Ms:Ms,Mm:Mm,Vv:Vv,b:B.b,h:B.h,bf:b.bf,hf:P.h,mu:{pos:pos,neg:neg},q:q,loadtxt:'q = '+f(q)+' kN/m'});}
+  // main beam
+  {const l=m.l0,N=90,cv=mbCurves(m.G,m.Q,l,N);
+   const Pf=[m.G+m.Q,m.G+m.Q,m.G+m.Q],Mf=mbSolve(Pf,l),Mfull=cv.X.map((x,i)=>{const sp=Math.min(2,Math.floor(i/(N+1))),xl=x-sp*l;return Pf[sp]*Math.min(xl,l/3,l-xl)+Mf[sp]+(Mf[sp+1]-Mf[sp])*xl/l;});
+   const EI=0.5*32500e3*Igross(P.bm,P.hm,m.bf,P.hs)*1e-12;
+   const ar=key=>{const x=m.sections.find(z=>z.key===key);if(!x)return 0;const o=pickSel('M'+key,x.ch);return o?o.a:0;};
+   const cpos=a=>muCap(a,m.bf,m.h0a,P.fc,P.fy),cneg=(a,h0)=>muCap(a,P.bm,h0,P.fc,P.fy);
+   out.main={name:'Poutre principale KL-1',kind:'m',n:3,l:l,Ltot:3*l,b:P.bm,h:P.hm,bf:m.bf,X:cv.X,Ma:cv.Mx,Mb:cv.Mn,Va:cv.Vx,Vb:cv.Vn,w:deflect(cv.X,Mfull,EI),N:N,
+     mu:{pos:[cpos(ar('M1')),cpos(ar('M2')),cpos(ar('M1'))],negB:cneg(ar('B'),m.h0b),negM:ar('M2n')?cneg(ar('M2n'),m.h0a):cneg(ar('B'),m.h0b)},
+     edgeFrac:(P.col/2000)/l,edgeRatio:m.MBe/Math.abs(m.mmin.B.v),loads:{type:'p',txt:'G = '+f(m.G)+' kN, Q = '+f(m.Q)+' kN'},lim:l*1000/limDiv(l),ref:'enveloppe de toutes les dispositions de Q ; flèche : charge pleine sur les 3 travées'};}
+  return out;}
+function edgeF(mod,i){ if(mod.kind!=='m')return 1; const sp=Math.min(mod.n-1,Math.floor(i/(mod.N+1))),xl=(mod.X[i]-sp*mod.l)/mod.l; return ((xl<mod.edgeFrac&&sp>0)||(xl>1-mod.edgeFrac&&sp<mod.n-1))?mod.edgeRatio:1;}
+function muAt(M,i,mod){ // capacity at node i for moment sign
+  const sp=Math.min(mod.n-1,Math.floor(i/(mod.N+1)));
+  if(mod.kind==='m'){ if(M>=0)return mod.mu.pos[sp]; const xl=(mod.X[i]-sp*mod.l)/mod.l; return (xl<0.3||xl>0.7)?mod.mu.negB:mod.mu.negM;}
+  if(M>=0)return mod.mu.pos[sp]; const t=(i%(mod.N+1))/mod.N; return t<0.5?mod.mu.neg[sp]:mod.mu.neg[sp+1];}
+function uColor(u){const st=[[0,[110,185,120]],[0.5,[110,185,120]],[0.8,[235,205,90]],[1,[240,140,50]],[1.15,[200,35,35]]];
+  for(let i=1;i<st.length;i++)if(u<=st[i][0]){const a=st[i-1],b=st[i],t=(u-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>v+(b[1][k]-v)*t);}return [200,35,35];}
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function scene3(mod,lam,W,H){ // returns {items, labels, stats}
+  const items=[],labels=[],L=mod.Ltot,hv=L*0.05,bw=Math.min(Math.max(hv*mod.b/mod.h,hv*0.45),hv*1.3);
+  const X=mod.X,n=X.length,x0=L/2;
+  let Mp=0,Mn=0,Vm=0,umax=0,wmax=0,iMp=0,iMn=0;
+  const refM=Math.max(...mod.Ma.map(Math.abs),...mod.Mb.map(Math.abs))||1,refV=Math.max(...mod.Va.map(Math.abs),...mod.Vb.map(Math.abs))||1,refW=Math.max(...mod.w.map(Math.abs))||1;
+  const aM=1.45*hv/refM,aV=1.0*hv/refV,aW=S3.amp*0.55*hv/refW;
+  for(let i=0;i<n;i++){const ef=edgeF(mod,i),ma=mod.Ma[i]*lam*(mod.Ma[i]<0?ef:1),mb=mod.Mb[i]*lam*(mod.Mb[i]<0?ef:1);
+    if(ma>Mp){Mp=ma;iMp=i;} if(mb<Mn){Mn=mb;iMn=i;} if(ma<Mn&&mod.kind==='u'){Mn=ma;iMn=i;}
+    Vm=Math.max(Vm,Math.abs(mod.Va[i]*lam),Math.abs(mod.Vb[i]*lam));wmax=Math.max(wmax,mod.w[i]*lam);
+    const u=Math.max(ma>0?ma/muAt(1,i,mod):0,mb<0?-mb/muAt(-1,i,mod):0,ma<0?-ma/muAt(-1,i,mod):0);umax=Math.max(umax,u);}
+  const dy=i=>-(mod.w[i]*lam)*aW*(S3.showW?1:0), X3=i=>X[i]-x0;
+  // beam slices
+  for(let i=0;i<n-1;i++){ if(X[i+1]-X[i]<1e-9)continue;
+    const ef=edgeF(mod,i),ma0=(mod.Ma[i]+mod.Ma[i+1])/2*lam,mb0=(mod.Mb[i]+mod.Mb[i+1])/2*lam,ma=ma0<0?ma0*ef:ma0,mb=mb0<0?mb0*ef:mb0;
+    const um=ma>0?ma/muAt(1,i,mod):0,uh=(mb<0?-mb/muAt(-1,i,mod):0)||(ma<0?-ma/muAt(-1,i,mod):0),u=Math.max(um,uh);
+    const base=[196,200,206],side=S3.showU?uColor(u):base;
+    const tb=Math.min(1,um*1.0),tt=Math.min(1,uh*1.0);
+    const bot=mix(base,[215,50,45],S3.showU?tb:0),top=mix(base,[215,50,45],S3.showU?tt:0);
+    const xa=X3(i),xb=X3(i+1),ya=dy(i),yb=dy(i+1),h2=hv/2,b2=bw/2;
+    const q=(ya1,yb1,y1,y2,z1,z2,col)=>items.push({p:[[xa,ya1+y1,z1],[xb,yb1+y1,z1],[xb,yb1+y2,z2],[xa,ya1+y2,z2]],c:col});
+    q(ya,yb,h2,h2,-b2,b2,top);   // top face
+    q(ya,yb,-h2,-h2,-b2,b2,bot); // bottom face
+    items.push({p:[[xa,ya+h2,b2],[xb,yb+h2,b2],[xb,yb-h2,b2],[xa,ya-h2,b2]],c:side}); // front
+    items.push({p:[[xa,ya+h2,-b2],[xb,yb+h2,-b2],[xb,yb-h2,-b2],[xa,ya-h2,-b2]],c:mix(side,[60,60,60],0.25)}); // back
+  }
+  // supports
+  const sup=[];for(let i=0;i<=mod.n;i++)sup.push(i*mod.l);
+  for(const xs of sup){const x=xs-x0,y=-hv/2-0.0,s=hv*0.55;
+    items.push({p:[[x,y,-bw/2],[x-s,y-s*1.4,-bw*0.9],[x+s,y-s*1.4,-bw*0.9]],c:[90,100,115]});
+    items.push({p:[[x,y,bw/2],[x-s,y-s*1.4,bw*0.9],[x+s,y-s*1.4,bw*0.9]],c:[120,130,145]});
+    items.push({p:[[x-s,y-s*1.4,-bw*0.9],[x+s,y-s*1.4,-bw*0.9],[x+s,y-s*1.4,bw*0.9],[x-s,y-s*1.4,bw*0.9]],c:[70,80,95]});}
+  // ribbons
+  const zM=bw/2+0.35*hv,zV=-(bw/2+0.35*hv);
+  if(S3.showM)for(let i=0;i<n-1;i++){if(X[i+1]-X[i]<1e-9)continue;
+    const a1=-mod.Ma[i]*lam*aM,a2=-mod.Ma[i+1]*lam*aM,b1=(mod.kind==='m'?-mod.Mb[i]*lam*aM:0),b2_=(mod.kind==='m'?-mod.Mb[i+1]*lam*aM:0);
+    items.push({p:[[X3(i),a1+dy(i),zM],[X3(i+1),a2+dy(i+1),zM],[X3(i+1),b2_+dy(i+1),zM],[X3(i),b1+dy(i),zM]],c:[40,90,160],a:0.55,edge:true});}
+  if(S3.showV)for(let i=0;i<n-1;i++){if(X[i+1]-X[i]<1e-9)continue;
+    const a1=mod.Va[i]*lam*aV,a2=mod.Va[i+1]*lam*aV,b1=(mod.kind==='m'?mod.Vb[i]*lam*aV:0),b2_=(mod.kind==='m'?mod.Vb[i+1]*lam*aV:0);
+    items.push({p:[[X3(i),a1,zV],[X3(i+1),a2,zV],[X3(i+1),b2_,zV],[X3(i),b1,zV]],c:[190,45,50],a:0.5,edge:true});}
+  // loads (arrows above the beam, length grows with lambda)
+  const arr=[];if(mod.loads.type==='u'){const m_=mod.n*4;for(let k=0;k<=m_*2;k++)arr.push(k/(m_*2)*L);}else{for(let i=0;i<3;i++){arr.push(i*mod.l+mod.l/3,i*mod.l+2*mod.l/3);}}
+  const alen=Math.min(3.2,lam)*hv*0.9+0.02;
+  for(const xa of arr){const x=xa-x0,top=hv/2+0.06*hv;
+    let k=0;for(let i=0;i<n;i++){if(Math.abs(X[i]-xa)<L/ (n*1.0)){k=i;break;}}
+    const yy=top+(S3.showW?-(mod.w[k]*lam)*aW:0);
+    items.push({line:[[x,yy+alen,0],[x,yy,0]],c:[179,40,45],wd:mod.loads.type==='u'?1.2:2.6});
+    items.push({p:[[x,yy,0],[x-0.12*hv,yy+0.25*hv,0],[x+0.12*hv,yy+0.25*hv,0]],c:[179,40,45]});
+    items.push({p:[[x,yy,0],[x,yy+0.25*hv,-0.12*hv],[x,yy+0.25*hv,0.12*hv]],c:[179,40,45]});}
+  // labels
+  labels.push({at:[X3(iMp),-mod.Ma[iMp]*lam*aM+dy(iMp)-0.25*hv,zM],t:'M+ = '+f(Mp)+' kN·m',c:'#1F4E79',on:S3.showM&&Mp>0});
+  labels.push({at:[X3(iMn),-(mod.kind==='m'?mod.Mb[iMn]:mod.Ma[iMn])*lam*aM+dy(iMn)+0.3*hv,zM],t:'M− = '+f(Mn)+' kN·m',c:'#1F4E79',on:S3.showM&&Mn<0});
+  let iV=0;for(let i=0;i<n;i++)if(Math.abs(mod.Va[i])>Math.abs(mod.Va[iV])||Math.abs(mod.Vb[i])>Math.abs(mod.Va[iV]))iV=i;
+  labels.push({at:[X3(iV),mod.Va[iV]*lam*aV+0.3*hv,zV],t:'Vmax = '+f(Vm)+' kN',c:'#B3282D',on:S3.showV});
+  let iW=0;for(let i=0;i<n;i++)if(mod.w[i]>mod.w[iW])iW=i;
+  labels.push({at:[X3(iW),-hv/2-0.55*hv+dy(iW),0],t:'flèche '+f(wmax*1000,1)+' mm',c:'#444',on:S3.showW});
+  return {items,labels,stats:{Mp,Mn,Vm,umax,wmax}};}
+function cam3(){return {yaw:S3.yaw,pitch:S3.pitch};}
+function draw3(){
+  const cv=document.getElementById('cv3');if(!cv||!MODELS)return;const mod=MODELS[S3.el];
+  const dpr=window.devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;if(cv.width!==cw*dpr){cv.width=cw*dpr;cv.height=ch*dpr;}
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+  const g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#F7FAFD');g.addColorStop(1,'#E4EBF3');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);
+  const sc=scene3(mod,S3.lam,cw,ch),L=mod.Ltot;
+  const cy=Math.cos(S3.yaw),sy=Math.sin(S3.yaw),cp=Math.cos(S3.pitch),sp=Math.sin(S3.pitch),dist=L*1.5/S3.zoom,F=cw*1.05*dist/(L*1.05);
+  const rot=p=>{let x=p[0]*cy+p[2]*sy,z=-p[0]*sy+p[2]*cy,y=p[1];const y2=y*cp-z*sp,z2=y*sp+z*cp;return [x,y2,z2];};
+  const proj=r=>{const d=dist-r[2];const k=F/Math.max(d,0.1*dist);return [cw/2+r[0]*k,ch*0.5-r[1]*k,d];};
+  const list=[];
+  for(const it of sc.items){
+    if(it.line){const a=rot(it.line[0]),b=rot(it.line[1]);list.push({line:[proj(a),proj(b)],c:it.c,wd:it.wd,d:(proj(a)[2]+proj(b)[2])/2});continue;}
+    const r=it.p.map(rot),pr=r.map(proj),d=pr.reduce((s,q)=>s+q[2],0)/pr.length;
+    const u=[r[1][0]-r[0][0],r[1][1]-r[0][1],r[1][2]-r[0][2]],v=[r[2][0]-r[0][0],r[2][1]-r[0][1],r[2][2]-r[0][2]];
+    let nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];const nl=Math.hypot(nx,ny,nz)||1;
+    const sh=0.58+0.42*Math.abs((nx*0.3+ny*0.6+nz*0.75)/nl)/0.99;
+    list.push({poly:pr,c:it.c.map(x=>Math.min(255,x*sh)),a:it.a||1,edge:it.edge,d:d});}
+  list.sort((a,b)=>b.d-a.d);
+  for(const it of list){
+    if(it.line){ctx.strokeStyle=`rgb(${it.c})`;ctx.lineWidth=it.wd;ctx.beginPath();ctx.moveTo(it.line[0][0],it.line[0][1]);ctx.lineTo(it.line[1][0],it.line[1][1]);ctx.stroke();continue;}
+    ctx.beginPath();it.poly.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();
+    ctx.globalAlpha=it.a;ctx.fillStyle=`rgb(${it.c.map(Math.round)})`;ctx.fill();
+    ctx.globalAlpha=1;ctx.strokeStyle=it.edge?`rgba(${it.c.map(Math.round)},0.95)`:'rgba(20,30,50,0.18)';ctx.lineWidth=it.edge?1.2:0.6;ctx.stroke();}
+  ctx.font='600 13px system-ui, sans-serif';ctx.textAlign='center';
+  for(const lb of sc.labels){if(!lb.on)continue;const q=proj(rot(lb.at));ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.strokeText(lb.t,q[0],q[1]);ctx.fillStyle=lb.c;ctx.fillText(lb.t,q[0],q[1]);}
+  ctx.font='12px system-ui,sans-serif';ctx.textAlign='left';ctx.fillStyle='#4b5b70';ctx.fillText('Glisser : tourner · molette : zoom · section dessinée à échelle exagérée',10,ch-10);
+  readout(mod,sc.stats);}
+function readout(mod,st){const el=document.getElementById('rd3');if(!el)return;
+  const lam=S3.lam,um=st.umax,pct=(um*100).toFixed(0),cls=um>1?'ko':(um>0.8?'':'ok'),lim=mod.lim;
+  const wmm=st.wmax*1000,okw=wmm<=lim;
+  const lamU=lam/Math.max(um,1e-9);
+  el.innerHTML=`<table><tr><th>Charge</th><th>M+ max</th><th>M− max</th><th>V max</th><th>Flèche (indicative)</th><th>Utilisation en flexion</th></tr>
+  <tr><td>${(lam*100).toFixed(0)} % de la charge de calcul<br><span class="note">${mod.loads.txt.replace(/([\d.]+)/g,x=>f(parseFloat(x)*lam,2))}</span></td><td>${f(st.Mp)} kN·m</td><td>${f(st.Mn)} kN·m</td><td>${f(st.Vm)} kN</td>
+  <td class="${okw?'ok':'ko'}">${f(wmm,1)} mm<br><span class="note">limite l0/${(mod.l*1000/lim).toFixed(0)} = ${f(lim,1)} mm</span></td>
+  <td class="${um>1?'ko':(um>0.8?'':'ok')}"${um>0.8&&um<=1?' style="background:#FFE699;font-weight:700"':''}>${pct} %${um>1?' : dépassée':''}<br><span class="note">atteint 100 % à ≈ ${(lamU*100).toFixed(0)} % de la charge</span></td></tr></table>
+  <p class="note">Couleurs de la poutre : vert → rouge = M / Mu (Mu calculé avec les armatures choisies). Faces rouges : zone tendue (dessous en travée, dessus sur appui). Ruban bleu : moment M (tracé côté tendu) · ruban rouge : effort tranchant V. Flèche : M/EI intégré, EI = 0,5·Ec·I (section brute fissurée), ${mod.ref||'charge pleine'}.</p>`;}
+function pane3d(){const opt=[['dalle','Dalle (bande de 1 m)'],['sec','Poutre secondaire L-1'],['main','Poutre principale KL-1']];
+  return `<div class="card"><h2>3D · Charge croissante</h2>
+  <div class="ctl3"><label>Élément <select id="el3">${opt.map(o=>`<option value="${o[0]}"${S3.el===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+  <label class="grow">Charge <input id="lam3" type="range" min="0" max="3" step="0.01" value="${S3.lam}"><b id="lamv">${(S3.lam*100).toFixed(0)} %</b></label>
+  <label class="grow">Flèche amplifiée ×<input id="amp3" type="range" min="0.2" max="3" step="0.05" value="${S3.amp}"></label></div>
+  <div class="ctl3 chk"><label><input type="checkbox" id="sM" ${S3.showM?'checked':''}>Moment M</label><label><input type="checkbox" id="sV" ${S3.showV?'checked':''}>Effort tranchant V</label><label><input type="checkbox" id="sW" ${S3.showW?'checked':''}>Déformée</label><label><input type="checkbox" id="sU" ${S3.showU?'checked':''}>Couleurs M/Mu et zone tendue</label>
+  <button class="act" id="an3" type="button">${S3.anim?'Arrêter':'Animer la charge'}</button><button class="act2" id="v1" type="button">Vue 3D</button><button class="act2" id="v2" type="button">Face</button><button class="act2" id="v3" type="button">Dessus</button></div>
+  <canvas id="cv3" style="width:100%;height:520px;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:grab;display:block"></canvas>
+  <div id="rd3"></div></div>`;}
+let RAF=0,LAST=0,DRAG=null;
+function anim3(ts){if(!S3.anim){RAF=0;return;}const dt=Math.min(0.05,(ts-LAST)/1000);LAST=ts;S3.lam+=S3.dir*dt*0.5;if(S3.lam>=3){S3.lam=3;S3.dir=-1;}if(S3.lam<=0){S3.lam=0;S3.dir=1;}
+  const e=document.getElementById('lam3');if(e){e.value=S3.lam;document.getElementById('lamv').textContent=(S3.lam*100).toFixed(0)+' %';}draw3();RAF=requestAnimationFrame(anim3);}
+function bind3(){const g=id=>document.getElementById(id);if(!g('cv3'))return;
+  g('el3').onchange=e=>{S3.el=e.target.value;draw3();};
+  g('lam3').oninput=e=>{S3.lam=parseFloat(e.target.value);g('lamv').textContent=(S3.lam*100).toFixed(0)+' %';draw3();};
+  g('amp3').oninput=e=>{S3.amp=parseFloat(e.target.value);draw3();};
+  for(const [id,k] of [['sM','showM'],['sV','showV'],['sW','showW'],['sU','showU']])g(id).onchange=e=>{S3[k]=e.target.checked;draw3();};
+  g('an3').onclick=()=>{S3.anim=!S3.anim;g('an3').textContent=S3.anim?'Arrêter':'Animer la charge';if(S3.anim&&!RAF){LAST=performance.now();RAF=requestAnimationFrame(anim3);}};
+  g('v1').onclick=()=>{S3.yaw=0.55;S3.pitch=0.30;S3.zoom=1;draw3();};g('v2').onclick=()=>{S3.yaw=0;S3.pitch=0;S3.zoom=1;draw3();};g('v3').onclick=()=>{S3.yaw=0;S3.pitch=1.45;S3.zoom=1;draw3();};
+  const cv=g('cv3');
+  cv.onpointerdown=e=>{DRAG=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';};
+  cv.onpointermove=e=>{if(!DRAG)return;S3.yaw+=(e.clientX-DRAG[0])*0.008;S3.pitch=Math.max(-0.2,Math.min(1.5,S3.pitch+(e.clientY-DRAG[1])*0.006));DRAG=[e.clientX,e.clientY];draw3();};
+  cv.onpointerup=cv.onpointercancel=()=>{DRAG=null;cv.style.cursor='grab';};
+  cv.onwheel=e=>{e.preventDefault();S3.zoom=Math.max(0.5,Math.min(3,S3.zoom*(e.deltaY<0?1.1:0.91)));draw3();};
+  draw3();}
+addEventListener('resize',()=>{if(document.getElementById('cv3'))draw3();});
+
+const $=id=>document.getElementById(id), nv=id=>parseFloat($(id).value), f=(x,d=2)=>Number(x).toFixed(d);
+const strip=h=>String(h).replace(/<select[^>]*>[\s\S]*?<option selected>([^<]*)<\/option>[\s\S]*?<\/select>/g,'$1').replace(/<[^>]+>/g,'').replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&nbsp;/g,' ');
+let REP=[],TAB=(location.hash||'#plan').slice(1),SEL={};
+const TABS=[['plan','Plan et données'],['dalle','1 · Dalle'],['secondaire','2 · Poutre secondaire'],['principale','3 · Poutre principale'],['3d','3D · Charge croissante'],['synthese','Synthèse et copie']];
+const OKC=(ok,a='OK',b='Non')=>({t:ok?a:b,c:ok?'ok':'ko'});
+function tbl(head,rows){REP.push(head.map(strip).join('\t'));rows.forEach(r=>REP.push(r.map(c=>strip(typeof c==='object'?c.t:c)).join('\t')));REP.push('');
+ return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>typeof c==='object'?`<td class="${c.c||''}">${c.t}</td>`:`<td${i===0?' class="l"':''}>${c}</td>`).join('')}</tr>`).join('')}</table>`;}
+const fr=(k,v)=>`<span class="fr"><i>${k}</i><b>${v}</b></span>`;
+function title(t){REP.push('== '+strip(t)+' ==');return t;}
+function pickSel(id,ch){const lab=SEL[id];const o=ch.opts.find(x=>barLabel(x.bars)===lab)||ch.opts[0];return o;}
+function selBox(id,ch){if(!ch.opts.length)return '—';const cur=pickSel(id,ch);return `<select data-sel="${id}">${ch.opts.map(o=>`<option${o===cur?' selected':''}>${barLabel(o.bars)}</option>`).join('')}</select>`;}
+function run(){
+ REP=[];
+ const P={spacing:nv('spacing'),bw:nv('b'),b:nv('b'),h:nv('h'),hs:nv('h'),finish:nv('finish'),plaster:nv('plaster'),qk:nv('qk'),gG:nv('gG'),gQ:nv('gQ'),fc:nv('fc'),ft:nv('ft'),fy:nv('fy'),fyv:nv('fyv'),reduce:$('reduce').checked,ln:nv('ln'),slabG:0,Ls:nv('Ls'),lm:nv('lm'),col:nv('col'),bm:nv('bm'),hm:nv('hm'),cA:nv('cA'),cB:nv('cB')};
+ const B=Object.assign({},P,{h:nv('hb'),hs:nv('h')});
+ const s=slab(P), b=sbeam(B), m=mbeam(Object.assign({},P,{hs:nv('h')}),b), cv=mbCurves(m.G,m.Q,m.l0);
+ const pan={};
+ // ---------- plan ----------
+ pan.plan=`<div class="card"><h2>${title('Plan de structure et données')}</h2>${planFig(P)}
+  <p class="note">Principe : la dalle (épaisseur ${P.h} mm) porte sur les poutres secondaires L-1 (entraxe ${P.spacing} mm), qui reposent sur les poutres principales KL-1 ; celles-ci reposent sur les poteaux.</p></div>`;
+ // ---------- slab ----------
+ let h=`<div class="card"><h2>${title('1. Dalle (bande de 1 m)')}</h2><p class="note">l0 = ${f(P.spacing,0)} − ${f(P.bw,0)} = <span class="key">${f(s.l,0)} mm</span> · q = γG·gk + γQ·qk = <span class="key">${f(s.q,2)} kN/m</span> · h0 = ${s.h0} mm · As,min = ${f(s.Asmin,1)} mm²</p>`;
+ const rows=[];for(const x of s.sections){if(x.band==='mid'&&!['2,3','C'].includes(x.key))continue;
+  const lab=x.key+((x.key==='2,3'||x.key==='C')&&P.reduce?(x.band==='mid'?' (bande centrale)':' (bande de rive)'):'');
+  rows.push([lab,f(x.M),f(x.s.as,3),f(x.s.xi,3),f(x.s.As)+(x.min?' → min':''),{t:`Ø${x.bars.d}@${x.bars.s}`,c:'res'},f(x.bars.a)]);}
+ h+=`<h3>Tableau 1 · 表 1 Armatures de la dalle</h3>`+tbl(['Section','M (kN·m)','αs','ξ','As (mm²)','Choix','As choisie'],rows);
+ h+=`<h3>Vérification de l'effort tranchant (sans étriers)</h3>`+tbl(['Contrôle','V<sub>BL</sub> = 0,60·q·ln','0,7·βh·ft·b·h0','Résultat'],[['V ≤ 0,7 βh ft b h0 (βh = 1,0)',f(s.shear.Vmax)+' kN',f(s.shear.Vlim)+' kN',OKC(s.shear.ok,'Satisfait','Non satisfait')]]);
+ {const k=s.q*Math.pow(s.l/1000,2),q=s.q,l=s.l/1000;const Ms=[-k/16,-k/11,-k/14,-k/14,-k/11,-k/16],Mm=[k/14,k/16,k/16,k/16,k/14];
+  const c=[[.45,.6],[.55,.55],[.55,.55],[.55,.55],[.6,.45]];const Vv=c.map(([a,bb])=>[a*q*l,-bb*q*l]);
+  h+=contFig({n:5,qlab:`q = ${f(q)} kN/m`,llab:`l0 = ${f(s.l,0)} mm`,sup:['A','B','C','C','B','A'],unitM:'kN·m',unitV:'kN',Ms,Mm,Vv,title:'Figure 3 · 图 3 Schéma de calcul et diagrammes M et V de la dalle (valeurs d\'une bande de 1 m)'});}
+ pan.dalle=h+'</div>';
+ // ---------- secondary beam ----------
+ const PRE={A:[[2,20]],'1':[[3,22]],B:[[3,25]],'2,3':[[3,20]],C:[[3,22]]};
+ const dsec=[14,16,18,20,22,25];
+ let hb=`<div class="card"><h2>${title('2. Poutre secondaire L-1 ('+f(B.b,0)+'×'+f(B.h,0)+')')}</h2><p class="note">gk = ${f(b.gk)} kN/m, qk = ${f(b.qk)} kN/m → q = <span class="key">${f(b.q)} kN/m</span> · l0 = ln = ${f(b.l*1000,0)} mm · h0 = ${b.h0} mm · bf′ = ${f(b.bf,0)} mm · As,min = ${f(b.Asmin,1)} mm²</p>`;
+ const chS={},rowsS=[];
+ for(const x of b.sections){const ch=chooseBars(Math.max(x.As,b.Asmin),B.b,dsec,PRE[x.key]);chS[x.key]=ch;const o=pickSel('S'+x.key,ch);
+  rowsS.push([x.key+(x.T?' (section en T, type 1)':''),f(x.M),f(x.b,0),f(x.s.as,4),f(x.s.xi,4),{t:f(x.As)+(x.As<b.Asmin?' → min '+f(b.Asmin,0):''),c:'res'},OKC(x.s.xi<=0.35,'≤ 0,35','> 0,35'),selBox('S'+x.key,ch).replace('data-sel="S','data-sel="S'),o?f(o.a,0):'—']);}
+ hb+=`<h3>Tableau 2 · 表 2 Résistance en flexion</h3>`+tbl(['Section','M (kN·m)','b (mm)','αs','ξ','As (mm²)','ξ ≤ 0,35','Armatures','As choisie'],rowsS);
+ const rs=b.shear.map(x=>[x.key,f(x.V),OKC(x.ok,'OK','Non'),x.V>b.Vc0?'oui':'non (constructif)',x.asvs>0?f(x.asvs,3):'—']);
+ hb+=`<h3>Tableau 3 · 表 3 Effort tranchant</h3>`+tbl(['Section','V (kN)','V ≤ 0,25βc fc b h0','V > 0,7 ft b h0 ?','Asv/s requis (mm²/mm)'],rs);
+ hb+=`<p class="note">0,25βc fc b h0 = ${f(b.Vmax,1)} kN · 0,7 ft b h0 = ${f(b.Vc0,2)} kN · ρsv,min = 0,24 ft/fyv = ${f(b.rmin,5)} → Asv/s min = ${f(b.minAsvs,3)} mm²/mm.</p>`;
+ if(b.stirrup){hb+=`<p><span class="key">Étriers retenus (2 branches) :</span> <span class="res" style="padding:2px 8px;border-radius:4px">Ø${b.stirrup.d}@${b.stirrup.s}</span> · Asv = ${b.stirrup.Asv} mm² · Asv/s = ${f(b.stirrup.a,3)} mm²/mm · ρsv = ${f(b.stirrup.rho,5)} ${b.stirrup.rho>=b.rmin?'≥':'<'} ρsv,min</p>`;REP.push('Étriers poutre secondaire : Ø'+b.stirrup.d+'@'+b.stirrup.s);}
+ {const l=b.l,q=b.q,k=q*l*l,Ms=[-k/24,-k/11,-k/14,-k/14,-k/11,-k/24],Mm=[k/14,k/16,k/16,k/16,k/14];
+  const c=[[.45,.6],[.55,.55],[.55,.55],[.55,.55],[.6,.45]];const Vv=c.map(([a,bb])=>[a*q*l,-bb*q*l]);
+  hb+=contFig({n:5,qlab:`q = ${f(q)} kN/m`,llab:`l0 = ${f(l*1000,0)} mm`,sup:['A','B','C','C','B','A'],unitM:'kN·m',unitV:'kN',Ms,Mm,Vv,title:'Figure 5 · 图 5 Schéma de calcul et diagrammes M et V de la poutre secondaire'});}
+ const so=k=>{const o=pickSel('S'+k,chS[k]);return o?o.bars:[]};
+ hb+=`<div class="secs">${secFig({b:B.b,h:B.h,bf:b.bf,hf:P.h,bars:so('1'),stir:8,title:'Travée 1 (bas)',cover:25})}${secFig({b:B.b,h:B.h,bars:so('B'),top:true,stir:8,title:'Appui B (haut)',cover:25})}${secFig({b:B.b,h:B.h,bf:b.bf,hf:P.h,bars:so('2,3'),stir:8,title:'Travées 2, 3 (bas)',cover:25})}</div><p class="note">Coupes schématiques : armatures tendues seules, étriers Ø8 en rouge. 图 7</p>`;
+ pan.secondaire=hb+'</div>';
+ // ---------- main beam ----------
+ let hm=`<div class="card"><h2>${title('3. Poutre principale KL-1 ('+f(P.bm,0)+'×'+f(P.hm,0)+')')}</h2>`;
+ hm+=`<p class="note">Charges concentrées au tiers de la portée : Gk = ${f(m.Gsec)} + ${f(m.Gself)} + ${f(m.Gpl)} = ${f(m.Gk)} kN ; Qk = ${f(m.Qk,1)} kN → <span class="key">G = ${f(m.G)} kN, Q = ${f(m.Q)} kN</span> · l0 = ${f(m.l0*1000,0)} mm · G·l0 = ${f(m.Gl)} kN·m, Q·l0 = ${f(m.Ql)} kN·m</p>`;
+ const r4=m.t4.map(t=>{const c=t.k.map((k,i)=>fr(f(k,3)+((t.kC!==undefined&&i===1)?' ('+f(t.kC,3)+')':''),f(t.v[i])+((t.vC!==undefined&&i===1)?' ('+f(t.vC)+')':'')));return [t.n,...c];});
+ const lab=c=>c.lab;
+ r4.push(['Mmin (kN·m)',...['M1','B','M2'].map(k=>`${lab(m.mmin[k])} : ${f(m.mmin[k].v)}${k==='B'?' ('+f(m.mBC)+')':''}`)]);
+ r4.push(['Mmax (kN·m)',...['M1','B','M2'].map(k=>m.mmax[k].v<0?'—':`${lab(m.mmax[k])} : ${f(m.mmax[k].v)}`)]);
+ hm+=`<h3>Tableau 4 · 表 4 Moments fléchissants</h3>`+tbl(['No.','M1','MB (MC)','M2'],r4);
+ const r5=m.t5.map(t=>[t.n,...t.k.map((k,i)=>fr(f(k,3),f(t.v[i])))]);
+ r5.push(['Vmin (kN)',...m.vmin.map(x=>`${x.lab} : ${f(x.v)}`)]);r5.push(['Vmax (kN)',...m.vmax.map(x=>`${x.lab} : ${f(x.v)}`)]);
+ hm+=`<h3>Tableau 5 · 表 5 Efforts tranchants</h3>`+tbl(['No.','VA','VB gauche','VB droite'],r5);
+ hm+=`<p class="note">M = k1·G·l0 + k2·Q·l0 ; V = k3·G + k4·Q (coefficients du tableau E.1 : trois travées égales, deux charges au tiers). Numérateur : coefficient k ; dénominateur : valeur. ①: G sur toutes les travées ; ② Q sur travées 1 et 3 ; ③ (tableau 4) Q sur travée 2 ; ④ (tableau 4) / ③ (tableau 5) Q sur travées 1 et 2.</p>`;
+ hm+=mainFig(m,cv,P);
+ const bar=(k)=>{const x=m.sections.find(z=>z.key===k);return x?(pickSel('M'+k,x.ch)||{bars:[]}).bars:[]};
+ const cols=m.sections;
+ const T6=[['M (kN·m)',...cols.map(x=>f(x.M))],['b ou bf′ (mm)',...cols.map(x=>f(x.b,0))],['h0 (mm)',...cols.map(x=>f(x.h0,0))],['αs',...cols.map(x=>f(x.s.as,3))],['ξ',...cols.map(x=>f(x.s.xi,4)+(x.s.xi<=0.518?' ≤ ξb':' > ξb'))],['As (mm²)',...cols.map(x=>f(x.As))],
+   ['Armatures',...cols.map(x=>selBox('M'+x.key,x.ch))],['As choisie (mm²)',...cols.map(x=>{const o=pickSel('M'+x.key,x.ch);return o?f(o.a,0):'—'})],['As ≥ As,min',...cols.map(x=>{const o=pickSel('M'+x.key,x.ch);return OKC(o&&o.a>=m.Asmin&&o.a>=x.As,'OK','Non')})]];
+ hm+=`<h3>Tableau 6 · 表 6 Résistance en flexion</h3>`+tbl(['Section',...cols.map(x=>x.lab)],T6);
+ hm+=`<p class="note">V0 = G + Q = ${f(m.V0)} kN → MB au nu du poteau = ${f(Math.abs(m.mmin.B.v))} − ${f(m.V0)} × ${f(P.col/2000,2)} = ${f(m.MBe)} kN·m · section en T : α1 fc bf′ hf′ (h0 − hf′/2) = ${f(m.tclass,2)} kN·m ${m.tclass>=m.mmax.M1.v?'≥':'<'} M1 → type 1 · As,min = ${f(m.Asmin,0)} mm².</p>`;
+ const T7=[['V (kN)',...m.shear.map(x=>f(x.V))],['0,25 βc fc b h0 (kN)',...m.shear.map(x=>f(x.lim,1)+(x.lim>x.V?' > V':' < V'))],['0,7 ft b h0 (kN)',...m.shear.map(x=>f(x.Vc,2)+(x.Vc<x.V?' < V':' > V'))],
+   ['Asv/s requis (mm²/mm)',...m.shear.map(x=>f(x.asvs,3))],['Étriers (Asv/s)',...m.shear.map(x=>x.st?`<b>Ø${x.st.d}@${x.st.s}</b> (${f(x.st.a,3)})`:'—')],['Vcs (kN)',...m.shear.map(x=>f(x.Vcs,1)+(x.Vcs>=x.V?' > V':' < V'))],
+   ['ρsv = Asv/(b s)',...m.shear.map(x=>x.st?f(x.st.rho,5)+(x.st.rho>=m.rmin?' > ρmin':' < ρmin'):'—')],['Résultat',...m.shear.map(x=>OKC(x.ok,'OK','Non'))]];
+ hm+=`<h3>Tableau 7 · 表 7 Résistance à l'effort tranchant</h3>`+tbl(['Section',...m.shear.map(x=>x.lab)],T7);
+ hm+=`<p class="note">ρsv,min = 0,24 ft/fyv = ${f(m.rmin,5)}. Suspentes sous les poutres secondaires : F = ${f(m.hanger.F)} kN → Asb = F/(2 fy sin45°) = <span class="key">${f(m.hanger.Asb,0)} mm²</span> → <span class="key">${m.hanger.pick?barLabel(m.hanger.pick.bars):'—'}</span> (${m.hanger.pick?f(m.hanger.pick.a,0):'—'} mm²).</p>`;
+ const mbSec=(k,top,ttl)=>{const x=m.sections.find(z=>z.key===k);if(!x)return '';return secFig({b:P.bm,h:P.hm,bf:top?0:m.bf,hf:P.hs,bars:bar(k),top:top,stir:10,title:ttl,cover:25});};
+ hm+=`<div class="secs">${mbSec('M1',false,'Travée 1 (bas)')}${mbSec('B',true,'Appui B (haut)')}${mbSec('M2',false,'Travée 2 (bas)')}${mbSec('M2n',true,'Travée 2 (haut)')}</div><p class="note">Coupes schématiques : armatures tendues seules, étriers Ø10 en rouge. 图 11</p>`;
+ pan.principale=hm+'</div>';
+ MODELS=buildModels({s:s,b:b,m:m,P:P,B:B,chS:chS,pickSel:pickSel}); pan['3d']=pane3d();
+ // ---------- summary ----------
+ const L0=[];
+ L0.push(['Dalle',s.sections.filter(x=>x.band==='edge'||['2,3','C'].includes(x.key)).filter((x,i,a)=>true).map(x=>x.key+(x.band==='mid'?' (bande centrale)':'')+': Ø'+x.bars.d+'@'+x.bars.s).join(' · ')]);
+ L0.push(['Poutre secondaire',b.sections.map(x=>{const o=pickSel('S'+x.key,chS[x.key]);return x.key+': '+(o?barLabel(o.bars):'—')}).join(' · ')+(b.stirrup?' · étriers Ø'+b.stirrup.d+'@'+b.stirrup.s:'')]);
+ L0.push(['Poutre principale',m.sections.map(x=>{const o=pickSel('M'+x.key,x.ch);return ({M1:'Travée 1',B:'Appui B',M2:'Travée 2 bas',M2n:'Travée 2 haut'})[x.key]+': '+(o?barLabel(o.bars):'—')}).join(' · ')+' · étriers '+m.shear.map(x=>x.st?'Ø'+x.st.d+'@'+x.st.s:'—').join(' / ')+' · suspentes '+(m.hanger.pick?barLabel(m.hanger.pick.bars):'—')]);
+ REP.push('== Synthèse =='); L0.forEach(r=>REP.push(r[0]+' : '+r[1]));
+ const allok=[s.shear.ok,...b.sections.map(x=>x.s.xi<=0.35),...b.shear.map(x=>x.ok),...m.shear.map(x=>x.ok),...m.sections.map(x=>x.s.xi<=0.518)].every(Boolean);
+ pan.synthese=`<div class="card"><h2>Synthèse</h2>${tbl(['Élément','Armatures retenues'],L0.map(r=>[r[0],r[1]])).replace(/<td class="l">/g,'<td class="l">')}<p>${allok?'<span class="ok" style="padding:3px 10px;border-radius:5px">Toutes les vérifications principales sont satisfaites.</span>':'<span class="ko" style="padding:3px 10px;border-radius:5px">Au moins une vérification n\'est pas satisfaite : regarde les cases rouges dans les tableaux.</span>'}</p>
+  <p><button class="act" id="cp">Copier tous les tableaux (texte)</button> <span id="cpm" class="note"></span></p><pre id="rep"></pre></div>`;
+ $('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?'on':''}">${t[1]}</button>`).join('');
+ $('out').innerHTML=TABS.map(t=>`<div class="pane${TAB===t[0]?' on':''}" id="p_${t[0]}">${pan[t[0]]}</div>`).join('');
+ $('rep').textContent=REP.join('\n');
+ bind3();
+ document.querySelectorAll('select[data-sel]').forEach(e=>e.addEventListener('change',()=>{SEL[e.dataset.sel]=e.value;run();}));
+ document.querySelectorAll('nav button').forEach(e=>e.addEventListener('click',()=>{TAB=e.dataset.t;history.replaceState(null,'','#'+TAB);run();}));
+ $('cp').addEventListener('click',()=>{try{navigator.clipboard.writeText(REP.join('\n')).then(()=>{$('cpm').textContent='Copié.'},()=>{$('cpm').textContent='Copie refusée : sélectionne le texte ci-dessous.'})}catch(e){$('cpm').textContent='Copie refusée : sélectionne le texte ci-dessous.'}});
+}
+document.querySelectorAll('aside input').forEach(e=>e.addEventListener('input',run));
+addEventListener('hashchange',()=>{TAB=(location.hash||'#plan').slice(1);run();});
+run();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
