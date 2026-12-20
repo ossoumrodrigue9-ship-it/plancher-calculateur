@@ -872,7 +872,7 @@ function trStatic(){document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;docum
 document.querySelectorAll('#lg button[data-l]').forEach(e=>e.addEventListener('click',()=>{LANG=e.dataset.l;try{localStorage.setItem('lang',LANG)}catch(x){}trStatic();run();}));
 $('pr').addEventListener('click',()=>{try{window.print()}catch(e){}});
 trStatic();
-$('tg').addEventListener('click',()=>document.querySelector('aside').classList.toggle('closed'));if(innerWidth<=900)document.querySelector('aside').classList.add('closed');
+$('tg').addEventListener('click',()=>document.querySelector('aside').classList.toggle('closed'));
 document.querySelectorAll('aside input').forEach(e=>e.addEventListener('input',run));
 addEventListener('hashchange',()=>{TAB=(location.hash||'#plan').slice(1);run();});
 run();
